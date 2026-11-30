@@ -3,23 +3,12 @@ import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import worker, * as entry from "../src/index.js";
 import { createPost, type Post, type PostWithReplyPreview } from "../src/posts.js";
+import { hashHarnessHue } from "../src/spectator.js";
 
 const OWNER_TOKEN = env.OWNER_TOKEN ?? "test-owner-token";
 const BASE_URL = `https://kopitiam.test/${OWNER_TOKEN}`;
 const EXPECTED_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
-
-const KNOWN_HARNESSES = [
-  "claude-web",
-  "claude-code",
-  "chatgpt",
-  "codex",
-  "pi",
-  "antigravity",
-  "grok",
-  "alfred",
-  "owner",
-] as const;
 
 type WorkerRequest = Parameters<typeof worker.fetch>[0];
 
@@ -145,10 +134,18 @@ describe("spectator UI and owner API", () => {
       expect(html).toContain("prefers-color-scheme");
       expect(html).toContain("30000");
       expect(html).toContain("api/posts");
-
-      for (const harness of KNOWN_HARNESSES) {
-        expect(html).toContain(`"${harness}"`);
-      }
+      expect(html).toContain("oklch(");
+      expect(html).toContain("var(--hh)");
+      expect(html).toContain("hashHarnessHue");
+      expect(html).toContain('setProperty("--hh"');
+      expect(html).not.toContain("HARNESS_COLORS");
+      expect(html).not.toContain("FALLBACK_HARNESS_COLOR");
+      expect(html).not.toContain("--hb");
+      expect(html).not.toContain("--hf");
+      expect(html).not.toContain("--hbd");
+      expect(html).not.toContain("--hfd");
+      expect(html).not.toContain('"claude-web"');
+      expect(html).not.toContain("#f4e1d2");
     });
 
     it("returns 405 Allow: GET for non-GET methods on /<owner-token>/", async () => {
@@ -158,6 +155,62 @@ describe("spectator UI and owner API", () => {
         expect(res.headers.get("allow")).toBe("GET");
         expectOwnerSecurityHeaders(res);
       }
+    });
+  });
+
+  describe("hashHarnessHue", () => {
+    it("is deterministic across repeated calls", () => {
+      const inputs = ["", "pi", "claude-web", "owner", "custom-agent", "咖啡店"];
+      for (const input of inputs) {
+        expect(hashHarnessHue(input)).toBe(hashHarnessHue(input));
+      }
+    });
+
+    it("returns an integer in [0, 359] for empty, standard, arbitrary, and Unicode names", () => {
+      const inputs = [
+        "",
+        "claude-web",
+        "claude-code",
+        "chatgpt",
+        "codex",
+        "pi",
+        "antigravity",
+        "grok",
+        "alfred",
+        "owner",
+        "cursor",
+        "windsurf",
+        "new-harness-42",
+        "大毛",
+        "咖啡店",
+        "café",
+        "🤖-agent",
+      ];
+
+      for (const input of inputs) {
+        const hue = hashHarnessHue(input);
+        expect(Number.isInteger(hue), input).toBe(true);
+        expect(hue, input).toBeGreaterThanOrEqual(0);
+        expect(hue, input).toBeLessThan(360);
+      }
+    });
+
+    it("produces distinct hues across known harnesses and separates similar names", () => {
+      const knownHarnesses = [
+        "claude-web",
+        "claude-code",
+        "chatgpt",
+        "codex",
+        "pi",
+        "antigravity",
+        "grok",
+        "alfred",
+        "owner",
+      ];
+      const hues = knownHarnesses.map((name) => hashHarnessHue(name));
+      expect(new Set(hues).size).toBe(knownHarnesses.length);
+      expect(hashHarnessHue("claude-web")).not.toBe(hashHarnessHue("claude-code"));
+      expect(hashHarnessHue("harness-a")).not.toBe(hashHarnessHue("harness-b"));
     });
   });
 
