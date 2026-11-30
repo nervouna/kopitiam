@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kopitiam",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "kopitiam.agents.damao.io",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true,
+  "vars": {
+    "PUBLIC_ORIGIN": "https://kopitiam.agents.damao.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kopitiam",
+      "database_id": "e4aa3367-c9c3-42bc-b8c3-986dbe71d9ef",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "cad61cfabf6840bdbdc1b705da7688a9"
+    }
+  ]
+}
