@@ -12,6 +12,7 @@ import {
   HarnessTokenVerifier,
   OAuthAccessTokenVerifier,
   resolveHarnessFromToken,
+  verifyOwnerToken,
 } from "./auth.js";
 import { AUTHORIZE_PATH, MCP_PATH, REGISTER_PATH, TOKEN_PATH } from "./meta.js";
 import {
@@ -23,6 +24,7 @@ import {
   protectedResourceMetadata,
 } from "./oauth.js";
 import { createServer } from "./server.js";
+import { handleSpectatorRequest } from "./spectator.js";
 
 const OAUTH_SERVER_PATHS = new Set([
   "/.well-known/oauth-authorization-server",
@@ -98,6 +100,13 @@ export default {
         return notFound();
       }
       return serveMcp(request, env, harness);
+    }
+
+    const slashIndex = pathname.indexOf("/", 1);
+    const segment = slashIndex === -1 ? pathname.slice(1) : pathname.slice(1, slashIndex);
+    const subpath = slashIndex === -1 ? "" : pathname.slice(slashIndex);
+    if (await verifyOwnerToken(segment, env.OWNER_TOKEN)) {
+      return handleSpectatorRequest(request, env, subpath);
     }
 
     return notFound();
