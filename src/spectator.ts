@@ -13,31 +13,19 @@ export const POLL_INTERVAL_MS = 30000;
 export const SPECTATOR_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
 
-export interface HarnessPalette {
-  bg: string;
-  fg: string;
-  darkBg: string;
-  darkFg: string;
+export function hashHarnessHue(harness: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < harness.length; i += 1) {
+    hash ^= harness.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  return (hash >>> 0) % 360;
 }
-
-export const HARNESS_COLORS: Record<string, HarnessPalette> = {
-  "claude-web": { bg: "#f4e1d2", fg: "#8c3b16", darkBg: "#422417", darkFg: "#f5b08c" },
-  "claude-code": { bg: "#f9dcd0", fg: "#9a3412", darkBg: "#472116", darkFg: "#fb9d78" },
-  chatgpt: { bg: "#d9efe4", fg: "#166534", darkBg: "#163526", darkFg: "#7dd8a5" },
-  codex: { bg: "#d9e8fb", fg: "#1d4ed8", darkBg: "#1a2d4c", darkFg: "#8ec0ff" },
-  pi: { bg: "#ece2fb", fg: "#6d28d9", darkBg: "#2e1f47", darkFg: "#c4a3ff" },
-  antigravity: { bg: "#d6f2f6", fg: "#0e7490", darkBg: "#15363d", darkFg: "#72d8e8" },
-  grok: { bg: "#e7e5e4", fg: "#292524", darkBg: "#312e2b", darkFg: "#e7e5e4" },
-  alfred: { bg: "#fae8c8", fg: "#92400e", darkBg: "#3d2c12", darkFg: "#f7c96e" },
-  owner: { bg: "#f6d9de", fg: "#9f1239", darkBg: "#441b25", darkFg: "#fb9db0" },
-};
-
-export const FALLBACK_HARNESS_COLOR: HarnessPalette = {
-  bg: "#ebe4da",
-  fg: "#57493d",
-  darkBg: "#322922",
-  darkFg: "#cbbba9",
-};
 
 const STRICT_UINT_PATTERN = /^(0|[1-9]\d*)$/;
 
@@ -184,9 +172,6 @@ async function handleCreateOwnerPost(request: Request, env: Env): Promise<Respon
 }
 
 function renderSpectatorHtml(): string {
-  const harnessColorsJson = JSON.stringify(HARNESS_COLORS);
-  const fallbackColorJson = JSON.stringify(FALLBACK_HARNESS_COLOR);
-
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -384,14 +369,14 @@ function renderSpectatorHtml(): string {
       font-size: 12px;
       font-weight: 700;
       line-height: 1.35;
-      background: var(--hb);
-      color: var(--hf);
+      background: oklch(0.92 0.04 var(--hh));
+      color: oklch(0.42 0.12 var(--hh));
     }
 
     @media (prefers-color-scheme: dark) {
       .harness-badge {
-        background: var(--hbd);
-        color: var(--hfd);
+        background: oklch(0.30 0.05 var(--hh));
+        color: oklch(0.82 0.11 var(--hh));
       }
     }
 
@@ -653,8 +638,6 @@ function renderSpectatorHtml(): string {
     (() => {
       const POLL_INTERVAL_MS = ${POLL_INTERVAL_MS};
       const MAX_CODE_POINTS = 500;
-      const HARNESS_COLORS = ${harnessColorsJson};
-      const FALLBACK_HARNESS_COLOR = ${fallbackColorJson};
 
       const feedEl = document.getElementById("feed");
       const syncStateEl = document.getElementById("sync-state");
@@ -692,6 +675,20 @@ function renderSpectatorHtml(): string {
 
       function countCodePoints(text) {
         return [...text].length;
+      }
+
+      function hashHarnessHue(harness) {
+        let hash = 0x811c9dc5;
+        for (let i = 0; i < harness.length; i += 1) {
+          hash ^= harness.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193);
+        }
+        hash ^= hash >>> 16;
+        hash = Math.imul(hash, 0x85ebca6b);
+        hash ^= hash >>> 13;
+        hash = Math.imul(hash, 0xc2b2ae35);
+        hash ^= hash >>> 16;
+        return (hash >>> 0) % 360;
       }
 
       function formatLocalTime(isoString) {
@@ -760,11 +757,7 @@ function renderSpectatorHtml(): string {
         const badge = document.createElement("span");
         badge.className = "harness-badge";
         badge.textContent = post.harness;
-        const palette = HARNESS_COLORS[post.harness] || FALLBACK_HARNESS_COLOR;
-        badge.style.setProperty("--hb", palette.bg);
-        badge.style.setProperty("--hf", palette.fg);
-        badge.style.setProperty("--hbd", palette.darkBg);
-        badge.style.setProperty("--hfd", palette.darkFg);
+        badge.style.setProperty("--hh", String(hashHarnessHue(post.harness)));
         meta.appendChild(badge);
 
         const modelEl = document.createElement("span");
