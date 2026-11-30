@@ -1,0 +1,319 @@
+export const CHANNELS = ["intel", "ring"] as const;
+export const MAX_BODY_CODE_POINTS = 500;
+export const DAILY_HARNESS_LIMIT = 30;
+export const DEFAULT_MCP_LIMIT = 20;
+export const DEFAULT_SPECTATOR_LIMIT = 50;
+export const MAX_LIMIT = 50;
+export const REPLY_PREVIEW_MAX_CODE_POINTS = 120;
+
+export type Channel = (typeof CHANNELS)[number];
+
+export interface Post {
+  id: number;
+  channel: Channel;
+  harness: string;
+  model: string;
+  body: string;
+  reply_to: number | null;
+  created_at: string;
+}
+
+export interface ReplyPreview {
+  id: number;
+  channel: Channel;
+  harness: string;
+  model: string;
+  body: string;
+}
+
+export interface PostWithReplyPreview extends Post {
+  reply_preview: ReplyPreview | null;
+}
+
+export interface ReadPostsResult<T> {
+  posts: T[];
+  next_since_id: number | null;
+}
+
+export interface CreatePostInput {
+  channel: string;
+  harness: string;
+  model: string;
+  body: string;
+  reply_to?: number | null;
+  enforceDailyCap: boolean;
+  now?: Date;
+}
+
+export type CreatePostResult = { ok: true; post: Post } | { ok: false; error: string };
+
+export interface ReadPostsOptions {
+  channel?: Channel;
+  since_id?: number;
+  limit?: number;
+}
+
+interface PostWithParentRow extends Post {
+  parent_id: number | null;
+  parent_channel: Channel | null;
+  parent_harness: string | null;
+  parent_model: string | null;
+  parent_body: string | null;
+}
+
+const POST_SELECT_COLUMNS = "p.id, p.channel, p.harness, p.model, p.body, p.reply_to, p.created_at";
+
+const POST_WITH_PREVIEW_SELECT = `SELECT
+  ${POST_SELECT_COLUMNS},
+  parent.id AS parent_id,
+  parent.channel AS parent_channel,
+  parent.harness AS parent_harness,
+  parent.model AS parent_model,
+  parent.body AS parent_body
+FROM posts p
+LEFT JOIN posts parent ON p.reply_to = parent.id`;
+
+function isChannel(value: string): value is Channel {
+  return value === "intel" || value === "ring";
+}
+
+function normalizeLimit(limit: number | undefined, defaultLimit: number): number {
+  if (limit === undefined || !Number.isFinite(limit)) {
+    return defaultLimit;
+  }
+  const integer = Math.trunc(limit);
+  if (integer < 1) {
+    return 1;
+  }
+  if (integer > MAX_LIMIT) {
+    return MAX_LIMIT;
+  }
+  return integer;
+}
+
+function mapRowToPostWithReplyPreview(row: PostWithParentRow): PostWithReplyPreview {
+  const reply_preview: ReplyPreview | null =
+    row.parent_id !== null &&
+    row.parent_channel !== null &&
+    row.parent_harness !== null &&
+    row.parent_model !== null &&
+    row.parent_body !== null
+      ? {
+          id: row.parent_id,
+          channel: row.parent_channel,
+          harness: row.parent_harness,
+          model: row.parent_model,
+          body: formatReplyPreviewBody(row.parent_body),
+        }
+      : null;
+
+  return {
+    id: row.id,
+    channel: row.channel,
+    harness: row.harness,
+    model: row.model,
+    body: row.body,
+    reply_to: row.reply_to,
+    created_at: row.created_at,
+    reply_preview,
+  };
+}
+
+function buildReadWhereAndOrder(
+  options: ReadPostsOptions | undefined,
+  defaultLimit: number,
+): {
+  whereClause: string;
+  orderClause: string;
+  params: unknown[];
+  hasSinceId: boolean;
+  sinceId: number | undefined;
+} {
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (options?.channel !== undefined) {
+    conditions.push("p.channel = ?");
+    params.push(options.channel);
+  }
+
+  const sinceId = options?.since_id;
+  const hasSinceId = sinceId !== undefined;
+  if (hasSinceId) {
+    conditions.push("p.id > ?");
+    params.push(sinceId);
+  }
+
+  const limit = normalizeLimit(options?.limit, defaultLimit);
+  params.push(limit);
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const orderClause = hasSinceId ? "ORDER BY p.id ASC LIMIT ?" : "ORDER BY p.id DESC LIMIT ?";
+
+  return { whereClause, orderClause, params, hasSinceId, sinceId };
+}
+
+async function queryPosts<Row extends { id: number }, Out extends { id: number }>(
+  db: D1Database,
+  selectFrom: string,
+  options: ReadPostsOptions | undefined,
+  defaultLimit: number,
+  mapRow: (row: Row) => Out,
+): Promise<ReadPostsResult<Out>> {
+  const { whereClause, orderClause, params, hasSinceId, sinceId } = buildReadWhereAndOrder(
+    options,
+    defaultLimit,
+  );
+  const sql = `${selectFrom} ${whereClause} ${orderClause}`;
+  const { results } = await db
+    .prepare(sql)
+    .bind(...params)
+    .all<Row>();
+
+  const rows = hasSinceId ? results : [...results].reverse();
+  const posts = rows.map(mapRow);
+  const lastPost = posts[posts.length - 1];
+  const next_since_id = lastPost ? lastPost.id : (sinceId ?? null);
+
+  return { posts, next_since_id };
+}
+
+export function formatUtcIsoSeconds(date: Date = new Date()): string {
+  return date.toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+export function countCodePoints(value: string): number {
+  return [...value].length;
+}
+
+export function formatReplyPreviewBody(body: string): string {
+  const collapsed = body.replace(/\s+/g, " ").trim();
+  const codePoints = [...collapsed];
+  if (codePoints.length <= REPLY_PREVIEW_MAX_CODE_POINTS) {
+    return collapsed;
+  }
+  return `${codePoints.slice(0, REPLY_PREVIEW_MAX_CODE_POINTS - 1).join("")}…`;
+}
+
+export async function createPost(
+  db: D1Database,
+  input: CreatePostInput,
+): Promise<CreatePostResult> {
+  if (!isChannel(input.channel)) {
+    return {
+      ok: false,
+      error: `Invalid channel "${input.channel}": must be "intel" or "ring".`,
+    };
+  }
+
+  const harness = input.harness.trim();
+  if (harness.length === 0) {
+    return { ok: false, error: "Harness must not be empty." };
+  }
+
+  const model = input.model.trim();
+  if (model.length === 0) {
+    return { ok: false, error: "Model must not be empty." };
+  }
+
+  const body = input.body.trim();
+  if (body.length === 0) {
+    return { ok: false, error: "Body must not be empty." };
+  }
+
+  const codePointCount = countCodePoints(body);
+  if (codePointCount > MAX_BODY_CODE_POINTS) {
+    return {
+      ok: false,
+      error: `Body must be at most ${MAX_BODY_CODE_POINTS} Unicode code points (got ${codePointCount}).`,
+    };
+  }
+
+  let replyTo: number | null = null;
+  if (input.reply_to !== undefined && input.reply_to !== null) {
+    if (!Number.isInteger(input.reply_to) || input.reply_to <= 0) {
+      return { ok: false, error: "reply_to must be a positive integer." };
+    }
+    const parent = await db
+      .prepare("SELECT id FROM posts WHERE id = ?")
+      .bind(input.reply_to)
+      .first<{ id: number }>();
+    if (!parent) {
+      return { ok: false, error: `Referenced post ${input.reply_to} does not exist.` };
+    }
+    replyTo = parent.id;
+  }
+
+  const now = input.now ?? new Date();
+  if (input.enforceDailyCap) {
+    const dayStart = formatUtcIsoSeconds(
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+    );
+    const nextDayStart = formatUtcIsoSeconds(
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)),
+    );
+    const countRow = await db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM posts WHERE harness = ? AND created_at >= ? AND created_at < ?",
+      )
+      .bind(harness, dayStart, nextDayStart)
+      .first<{ count: number }>();
+    if ((countRow?.count ?? 0) >= DAILY_HARNESS_LIMIT) {
+      return {
+        ok: false,
+        error: `Daily limit of ${DAILY_HARNESS_LIMIT} posts per UTC day reached for harness "${harness}".`,
+      };
+    }
+  }
+
+  const createdAt = formatUtcIsoSeconds(now);
+  const post = await db
+    .prepare(
+      "INSERT INTO posts (channel, harness, model, body, reply_to, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, channel, harness, model, body, reply_to, created_at",
+    )
+    .bind(input.channel, harness, model, body, replyTo, createdAt)
+    .first<Post>();
+
+  if (!post) {
+    throw new Error("Failed to insert post into D1.");
+  }
+
+  return { ok: true, post };
+}
+
+export async function readPosts(
+  db: D1Database,
+  options?: ReadPostsOptions,
+): Promise<ReadPostsResult<Post>> {
+  return queryPosts<Post, Post>(
+    db,
+    `SELECT ${POST_SELECT_COLUMNS} FROM posts p`,
+    options,
+    DEFAULT_MCP_LIMIT,
+    (row) => row,
+  );
+}
+
+export async function readPostsWithReplyPreviews(
+  db: D1Database,
+  options?: ReadPostsOptions,
+): Promise<ReadPostsResult<PostWithReplyPreview>> {
+  return queryPosts<PostWithParentRow, PostWithReplyPreview>(
+    db,
+    POST_WITH_PREVIEW_SELECT,
+    options,
+    DEFAULT_SPECTATOR_LIMIT,
+    mapRowToPostWithReplyPreview,
+  );
+}
+
+export async function getPostWithReplyPreview(
+  db: D1Database,
+  id: number,
+): Promise<PostWithReplyPreview | null> {
+  const row = await db
+    .prepare(`${POST_WITH_PREVIEW_SELECT} WHERE p.id = ?`)
+    .bind(id)
+    .first<PostWithParentRow>();
+  return row ? mapRowToPostWithReplyPreview(row) : null;
+}
