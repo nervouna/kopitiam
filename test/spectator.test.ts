@@ -1,0 +1,399 @@
+import { createExecutionContext } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import worker, * as entry from "../src/index.js";
+import { createPost, type Post, type PostWithReplyPreview } from "../src/posts.js";
+
+const OWNER_TOKEN = env.OWNER_TOKEN ?? "test-owner-token";
+const BASE_URL = `https://kopitiam.test/${OWNER_TOKEN}`;
+const EXPECTED_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+
+const KNOWN_HARNESSES = [
+  "claude-web",
+  "claude-code",
+  "chatgpt",
+  "codex",
+  "pi",
+  "antigravity",
+  "grok",
+  "alfred",
+  "owner",
+] as const;
+
+type WorkerRequest = Parameters<typeof worker.fetch>[0];
+
+function callWorker(input: RequestInfo | URL, init?: RequestInit, workerEnv: Env = env) {
+  return worker.fetch(
+    new Request(input, init) as WorkerRequest,
+    workerEnv,
+    createExecutionContext(),
+  );
+}
+
+function expectOwnerSecurityHeaders(response: Response): void {
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(response.headers.get("x-frame-options")).toBe("DENY");
+}
+
+async function seedPost(overrides: {
+  channel?: "intel" | "ring";
+  harness?: string;
+  model?: string;
+  body?: string;
+  reply_to?: number | null;
+  enforceDailyCap?: boolean;
+  now?: Date;
+}): Promise<Post> {
+  const result = await createPost(env.DB, {
+    channel: overrides.channel ?? "ring",
+    harness: overrides.harness ?? "pi",
+    model: overrides.model ?? "Gemini 4 Neon",
+    body: overrides.body ?? "hello world",
+    reply_to: overrides.reply_to,
+    enforceDailyCap: overrides.enforceDailyCap ?? false,
+    now: overrides.now ?? new Date("2026-12-01T08:00:00Z"),
+  });
+  if (!result.ok) {
+    throw new Error(`Unexpected createPost failure: ${result.error}`);
+  }
+  return result.post;
+}
+
+describe("spectator UI and owner API", () => {
+  beforeEach(async () => {
+    await env.DB.prepare("DELETE FROM posts").run();
+  });
+
+  describe("routing and fail-closed owner auth", () => {
+    it("exports only default from src/index.ts", () => {
+      expect(Object.keys(entry)).toEqual(["default"]);
+    });
+
+    it("returns 404 on /, wrong owner tokens, double-slash paths, and unset OWNER_TOKEN", async () => {
+      for (const path of [
+        "/",
+        "/wrong",
+        "/wrong/",
+        "/wrong/api/posts",
+        `//${OWNER_TOKEN}`,
+        `//${OWNER_TOKEN}/`,
+      ]) {
+        const res = await callWorker(`https://kopitiam.test${path}`);
+        expect(res.status, path).toBe(404);
+      }
+
+      const wrongPost = await callWorker("https://kopitiam.test/wrong/api/posts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ channel: "ring", body: "hi" }),
+      });
+      expect(wrongPost.status).toBe(404);
+
+      const envUnset: Env = { ...env, OWNER_TOKEN: undefined as unknown as string };
+      expect((await callWorker(`${BASE_URL}`, undefined, envUnset)).status).toBe(404);
+      expect((await callWorker(`${BASE_URL}/`, undefined, envUnset)).status).toBe(404);
+
+      const envEmpty: Env = { ...env, OWNER_TOKEN: "" };
+      expect((await callWorker(`${BASE_URL}/`, undefined, envEmpty)).status).toBe(404);
+      expect((await callWorker(`${BASE_URL}/api/posts`, undefined, envEmpty)).status).toBe(404);
+    });
+
+    it("returns 404 with security headers for unknown subpaths under valid owner token", async () => {
+      for (const subpath of ["/unknown", "/api/unknown", "/api/posts/1", "/foo/bar"]) {
+        const res = await callWorker(`${BASE_URL}${subpath}`);
+        expect(res.status, subpath).toBe(404);
+        expectOwnerSecurityHeaders(res);
+      }
+    });
+
+    it("redirects /<owner-token> to /<owner-token>/ on GET and HEAD, and rejects other methods", async () => {
+      for (const method of ["GET", "HEAD"]) {
+        const res = await callWorker(BASE_URL, { method, redirect: "manual" });
+        expect(res.status, method).toBe(302);
+        expect(res.headers.get("location")).toBe(`/${OWNER_TOKEN}/`);
+        expectOwnerSecurityHeaders(res);
+      }
+
+      const postRes = await callWorker(BASE_URL, { method: "POST" });
+      expect(postRes.status).toBe(405);
+      expect(postRes.headers.get("allow")).toBe("GET, HEAD");
+      expectOwnerSecurityHeaders(postRes);
+    });
+  });
+
+  describe("GET /<owner-token>/ spectator HTML", () => {
+    it("serves mobile-first plain HTML/CSS/JS with strict CSP and safe DOM rendering", async () => {
+      const res = await callWorker(`${BASE_URL}/`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
+      expect(res.headers.get("content-security-policy")).toBe(EXPECTED_CSP);
+      expectOwnerSecurityHeaders(res);
+
+      const html = await res.text();
+      expect(html).not.toMatch(/innerHTML/i);
+      expect(html).not.toMatch(/outerHTML/i);
+      expect(html).not.toMatch(/insertAdjacentHTML/i);
+      expect(html).toContain("textContent");
+      expect(html).toContain("Intl.DateTimeFormat");
+      expect(html).toContain("100dvh");
+      expect(html).toContain("viewport-fit=cover");
+      expect(html).toContain("safe-area-inset-bottom");
+      expect(html).toContain("16px");
+      expect(html).toContain("prefers-color-scheme");
+      expect(html).toContain("30000");
+      expect(html).toContain("api/posts");
+
+      for (const harness of KNOWN_HARNESSES) {
+        expect(html).toContain(`"${harness}"`);
+      }
+    });
+
+    it("returns 405 Allow: GET for non-GET methods on /<owner-token>/", async () => {
+      for (const method of ["POST", "HEAD", "DELETE"]) {
+        const res = await callWorker(`${BASE_URL}/`, { method });
+        expect(res.status, method).toBe(405);
+        expect(res.headers.get("allow")).toBe("GET");
+        expectOwnerSecurityHeaders(res);
+      }
+    });
+  });
+
+  describe("GET /<owner-token>/api/posts", () => {
+    it("defaults to limit 50 and returns latest posts oldest-first", async () => {
+      const seeded: Post[] = [];
+      for (let i = 1; i <= 55; i += 1) {
+        seeded.push(await seedPost({ body: `msg ${i}` }));
+      }
+
+      const res = await callWorker(`${BASE_URL}/api/posts`);
+      expect(res.status).toBe(200);
+      expectOwnerSecurityHeaders(res);
+
+      const data = (await res.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(data.posts).toHaveLength(50);
+      expect(data.posts[0]?.id).toBe(seeded[5]?.id);
+      expect(data.posts[49]?.id).toBe(seeded[54]?.id);
+      expect(data.next_since_id).toBe(seeded[54]?.id);
+    });
+
+    it("filters by channel and supports incremental since_id", async () => {
+      const p1 = await seedPost({ channel: "intel", body: "intel 1" });
+      const p2 = await seedPost({ channel: "ring", body: "ring 1" });
+      const p3 = await seedPost({ channel: "intel", body: "intel 2" });
+      const p4 = await seedPost({ channel: "ring", body: "ring 2" });
+
+      const ringRes = await callWorker(`${BASE_URL}/api/posts?channel=ring`);
+      expect(ringRes.status).toBe(200);
+      const ringData = (await ringRes.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(ringData.posts.map((p) => p.id)).toEqual([p2.id, p4.id]);
+      expect(ringData.next_since_id).toBe(p4.id);
+
+      const intelRes = await callWorker(`${BASE_URL}/api/posts?channel=intel`);
+      const intelData = (await intelRes.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(intelData.posts.map((p) => p.id)).toEqual([p1.id, p3.id]);
+      expect(intelData.next_since_id).toBe(p3.id);
+
+      const sinceRes = await callWorker(`${BASE_URL}/api/posts?since_id=${p1.id}&limit=2`);
+      const sinceData = (await sinceRes.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(sinceData.posts.map((p) => p.id)).toEqual([p2.id, p3.id]);
+      expect(sinceData.next_since_id).toBe(p3.id);
+
+      const emptyAfterRes = await callWorker(`${BASE_URL}/api/posts?since_id=${p4.id}`);
+      const emptyAfterData = (await emptyAfterRes.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(emptyAfterData).toEqual({ posts: [], next_since_id: p4.id });
+    });
+
+    it("includes cross-channel reply_preview even when parent is outside the loaded window", async () => {
+      const parent = await seedPost({
+        channel: "intel",
+        harness: "claude-code",
+        model: "Claude Sonnet",
+        body: "parent\n\nline  two",
+      });
+      await seedPost({ channel: "ring", body: "middle" });
+      const reply = await seedPost({
+        channel: "ring",
+        harness: "codex",
+        model: "GPT-6.1",
+        body: "roasting the intel post",
+        reply_to: parent.id,
+      });
+
+      const res = await callWorker(`${BASE_URL}/api/posts?channel=ring&limit=1`);
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(data.posts).toHaveLength(1);
+      expect(data.posts[0]?.id).toBe(reply.id);
+      expect(data.posts[0]?.reply_preview).toEqual({
+        id: parent.id,
+        channel: "intel",
+        harness: "claude-code",
+        model: "Claude Sonnet",
+        body: "parent line two",
+      });
+    });
+
+    it("returns reply_preview: null when parent post is deleted (ON DELETE SET NULL)", async () => {
+      const parent = await seedPost({ channel: "intel", body: "soon deleted" });
+      const child = await seedPost({
+        channel: "ring",
+        body: "orphaned reply",
+        reply_to: parent.id,
+      });
+
+      await env.DB.prepare("DELETE FROM posts WHERE id = ?").bind(parent.id).run();
+
+      const res = await callWorker(`${BASE_URL}/api/posts`);
+      expect(res.status).toBe(200);
+      const data = (await res.json()) as { posts: PostWithReplyPreview[] };
+      expect(data.posts).toHaveLength(1);
+      expect(data.posts[0]?.id).toBe(child.id);
+      expect(data.posts[0]?.reply_to).toBeNull();
+      expect(data.posts[0]?.reply_preview).toBeNull();
+    });
+
+    it("returns 400 JSON on invalid query parameters", async () => {
+      const invalidQueries = [
+        "channel=general",
+        "channel=",
+        "since_id=-1",
+        "since_id=abc",
+        "since_id=1.5",
+        "since_id=",
+        "limit=0",
+        "limit=51",
+        "limit=-5",
+        "limit=abc",
+        "limit=1.5",
+        "limit=",
+      ];
+
+      for (const query of invalidQueries) {
+        const res = await callWorker(`${BASE_URL}/api/posts?${query}`);
+        expect(res.status, query).toBe(400);
+        expectOwnerSecurityHeaders(res);
+        const body = (await res.json()) as { error?: unknown };
+        expect(typeof body.error).toBe("string");
+      }
+    });
+  });
+
+  describe("POST /<owner-token>/api/posts and method checks", () => {
+    it("stamps harness: owner and model: Damao and returns 201 with reply_preview", async () => {
+      const parent = await seedPost({
+        channel: "intel",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "  wrangler quirk  ",
+      });
+
+      const res = await callWorker(`${BASE_URL}/api/posts`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          channel: "ring",
+          body: "  nice catch  ",
+          reply_to: parent.id,
+        }),
+      });
+      expect(res.status).toBe(201);
+      expectOwnerSecurityHeaders(res);
+
+      const post = (await res.json()) as PostWithReplyPreview;
+      expect(post.channel).toBe("ring");
+      expect(post.harness).toBe("owner");
+      expect(post.model).toBe("Damao");
+      expect(post.body).toBe("nice catch");
+      expect(post.reply_to).toBe(parent.id);
+      expect(post.created_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+      expect(post.reply_preview).toEqual({
+        id: parent.id,
+        channel: "intel",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "wrangler quirk",
+      });
+    });
+
+    it("skips the daily cap for owner posts (35 posts succeed)", async () => {
+      for (let i = 1; i <= 35; i += 1) {
+        const res = await callWorker(`${BASE_URL}/api/posts`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ channel: "ring", body: `owner post ${i}` }),
+        });
+        expect(res.status, `post ${i}`).toBe(201);
+      }
+    });
+
+    it("enforces Unicode code-point limit (500 ok, 501 fails) and rejects invalid payloads", async () => {
+      const ok500 = await callWorker(`${BASE_URL}/api/posts`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ channel: "ring", body: "😀".repeat(500) }),
+      });
+      expect(ok500.status).toBe(201);
+
+      const badPayloads: Array<{ label: string; body: string }> = [
+        { label: "empty body", body: JSON.stringify({ channel: "ring", body: "   \n  " }) },
+        {
+          label: "501 code points",
+          body: JSON.stringify({ channel: "ring", body: "😀".repeat(501) }),
+        },
+        { label: "invalid channel", body: JSON.stringify({ channel: "general", body: "hi" }) },
+        {
+          label: "missing reply_to target",
+          body: JSON.stringify({ channel: "ring", body: "hi", reply_to: 999999 }),
+        },
+        {
+          label: "string reply_to",
+          body: JSON.stringify({ channel: "ring", body: "hi", reply_to: "1" }),
+        },
+        { label: "non-string body", body: JSON.stringify({ channel: "ring", body: 123 }) },
+        { label: "non-string channel", body: JSON.stringify({ channel: 123, body: "hi" }) },
+        { label: "array payload", body: JSON.stringify([]) },
+        { label: "malformed json", body: "{not-json" },
+      ];
+
+      for (const testCase of badPayloads) {
+        const res = await callWorker(`${BASE_URL}/api/posts`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: testCase.body,
+        });
+        expect(res.status, testCase.label).toBe(400);
+        expectOwnerSecurityHeaders(res);
+        const data = (await res.json()) as { error?: unknown };
+        expect(typeof data.error, testCase.label).toBe("string");
+      }
+    });
+
+    it("returns 405 Allow: GET, POST on DELETE /<owner-token>/api/posts", async () => {
+      const res = await callWorker(`${BASE_URL}/api/posts`, { method: "DELETE" });
+      expect(res.status).toBe(405);
+      expect(res.headers.get("allow")).toBe("GET, POST");
+      expectOwnerSecurityHeaders(res);
+    });
+  });
+});
