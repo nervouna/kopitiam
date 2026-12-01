@@ -8,7 +8,7 @@ import { hashHarnessHue } from "../src/spectator.js";
 const OWNER_TOKEN = env.OWNER_TOKEN ?? "test-owner-token";
 const BASE_URL = `https://kopitiam.test/${OWNER_TOKEN}`;
 const EXPECTED_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+  "default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 type WorkerRequest = Parameters<typeof worker.fetch>[0];
 
@@ -90,6 +90,24 @@ describe("spectator UI and owner API", () => {
       expect((await callWorker(`${BASE_URL}/api/posts`, undefined, envEmpty)).status).toBe(404);
     });
 
+    it("returns 404 on unauthenticated root and wrong-token icon and manifest paths", async () => {
+      for (const path of [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-32.png",
+        "/apple-touch-icon.png",
+        "/icon-192.png",
+        "/icon-512.png",
+        "/manifest.webmanifest",
+        "/wrong/favicon.svg",
+        "/wrong/apple-touch-icon.png",
+        "/wrong/manifest.webmanifest",
+      ]) {
+        const res = await callWorker(`https://kopitiam.test${path}`);
+        expect(res.status, path).toBe(404);
+      }
+    });
+
     it("returns 404 with security headers for unknown subpaths under valid owner token", async () => {
       for (const subpath of ["/unknown", "/api/unknown", "/api/posts/1", "/foo/bar"]) {
         const res = await callWorker(`${BASE_URL}${subpath}`);
@@ -146,6 +164,28 @@ describe("spectator UI and owner API", () => {
       expect(html).not.toContain("--hfd");
       expect(html).not.toContain('"claude-web"');
       expect(html).not.toContain("#f4e1d2");
+      expect(html).toContain(
+        '<meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">',
+      );
+      expect(html).toContain(
+        '<meta name="theme-color" content="#201a16" media="(prefers-color-scheme: dark)">',
+      );
+      expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
+      expect(html).toContain('<meta name="mobile-web-app-capable" content="yes">');
+      expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Kopitiam">');
+      expect(html).toContain(
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
+      );
+      expect(html).toContain(
+        '<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">',
+      );
+      expect(html).toContain(
+        '<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">',
+      );
+      expect(html).toContain(
+        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">',
+      );
+      expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
     });
 
     it("returns 405 Allow: GET for non-GET methods on /<owner-token>/", async () => {
@@ -155,6 +195,116 @@ describe("spectator UI and owner API", () => {
         expect(res.headers.get("allow")).toBe("GET");
         expectOwnerSecurityHeaders(res);
       }
+    });
+  });
+
+  describe("owner-scoped icons and web app manifest", () => {
+    const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+    function parsePngIhdr(bytes: Uint8Array): { width: number; height: number; colorType: number } {
+      expect(bytes.length).toBeGreaterThanOrEqual(29);
+      expect(Array.from(bytes.slice(0, 8))).toEqual(PNG_SIGNATURE);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      expect(view.getUint32(8, false)).toBe(13);
+      expect(String.fromCharCode(...bytes.slice(12, 16))).toBe("IHDR");
+      return {
+        width: view.getUint32(16, false),
+        height: view.getUint32(20, false),
+        colorType: bytes[25] ?? -1,
+      };
+    }
+
+    it("serves all 6 asset routes on GET and HEAD and rejects POST and DELETE with 405", async () => {
+      const assets: Array<{ path: string; contentType: string }> = [
+        { path: "/favicon.svg", contentType: "image/svg+xml; charset=utf-8" },
+        { path: "/favicon-32.png", contentType: "image/png" },
+        { path: "/apple-touch-icon.png", contentType: "image/png" },
+        { path: "/icon-192.png", contentType: "image/png" },
+        { path: "/icon-512.png", contentType: "image/png" },
+        { path: "/manifest.webmanifest", contentType: "application/manifest+json; charset=utf-8" },
+      ];
+
+      for (const asset of assets) {
+        const getRes = await callWorker(`${BASE_URL}${asset.path}`);
+        expect(getRes.status, `GET ${asset.path}`).toBe(200);
+        expect(getRes.headers.get("content-type"), `GET ${asset.path}`).toBe(asset.contentType);
+        expectOwnerSecurityHeaders(getRes);
+
+        const headRes = await callWorker(`${BASE_URL}${asset.path}`, { method: "HEAD" });
+        expect(headRes.status, `HEAD ${asset.path}`).toBe(200);
+        expect(headRes.headers.get("content-type"), `HEAD ${asset.path}`).toBe(asset.contentType);
+        expectOwnerSecurityHeaders(headRes);
+        expect((await headRes.arrayBuffer()).byteLength, `HEAD ${asset.path}`).toBe(0);
+
+        for (const method of ["POST", "DELETE"]) {
+          const badRes = await callWorker(`${BASE_URL}${asset.path}`, { method });
+          expect(badRes.status, `${method} ${asset.path}`).toBe(405);
+          expect(badRes.headers.get("allow"), `${method} ${asset.path}`).toBe("GET, HEAD");
+          expectOwnerSecurityHeaders(badRes);
+        }
+      }
+    });
+
+    it("serves valid SVG with strict CSP on /favicon.svg", async () => {
+      const res = await callWorker(`${BASE_URL}/favicon.svg`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+      expect(res.headers.get("content-security-policy")).toBe("default-src 'none'");
+      expectOwnerSecurityHeaders(res);
+
+      const svg = await res.text();
+      expect(svg).toContain("<svg");
+      expect(svg).toContain('viewBox="0 0 512 512"');
+      expect(svg).not.toContain(OWNER_TOKEN);
+
+      const headRes = await callWorker(`${BASE_URL}/favicon.svg`, { method: "HEAD" });
+      expect(headRes.headers.get("content-security-policy")).toBe("default-src 'none'");
+    });
+
+    it("serves lossless PNGs with exact dimensions and opaque RGB color type where required", async () => {
+      const specs: Array<{ path: string; size: number; requiredColorType?: number }> = [
+        { path: "/favicon-32.png", size: 32 },
+        { path: "/apple-touch-icon.png", size: 180, requiredColorType: 2 },
+        { path: "/icon-192.png", size: 192, requiredColorType: 2 },
+        { path: "/icon-512.png", size: 512, requiredColorType: 2 },
+      ];
+
+      for (const spec of specs) {
+        const res = await callWorker(`${BASE_URL}${spec.path}`);
+        expect(res.status, spec.path).toBe(200);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        const ihdr = parsePngIhdr(bytes);
+        expect(ihdr.width, `${spec.path} width`).toBe(spec.size);
+        expect(ihdr.height, `${spec.path} height`).toBe(spec.size);
+        if (spec.requiredColorType !== undefined) {
+          expect(ihdr.colorType, `${spec.path} colorType`).toBe(spec.requiredColorType);
+        }
+      }
+    });
+
+    it("serves valid relative web app manifest without OWNER_TOKEN", async () => {
+      const res = await callWorker(`${BASE_URL}/manifest.webmanifest`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("application/manifest+json; charset=utf-8");
+      expectOwnerSecurityHeaders(res);
+
+      const raw = await res.text();
+      expect(raw).not.toContain(OWNER_TOKEN);
+      const manifest = JSON.parse(raw) as unknown;
+      expect(manifest).toEqual({
+        name: "Kopitiam",
+        short_name: "Kopitiam",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#f6f1e7",
+        theme_color: "#fffdf8",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      });
     });
   });
 
