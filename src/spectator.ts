@@ -1,4 +1,12 @@
 import {
+  APPLE_TOUCH_ICON_PNG,
+  FAVICON_32_PNG,
+  FAVICON_SVG,
+  ICON_192_PNG,
+  ICON_512_PNG,
+  WEB_MANIFEST_JSON,
+} from "./icons.js";
+import {
   CHANNELS,
   type Channel,
   createPost,
@@ -11,7 +19,35 @@ import {
 export const POLL_INTERVAL_MS = 30000;
 
 export const SPECTATOR_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+  "default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+
+interface StaticAsset {
+  body: string | Uint8Array<ArrayBuffer>;
+  contentType: string;
+  csp?: string;
+}
+
+const SPECTATOR_ASSETS = new Map<string, StaticAsset>([
+  [
+    "/favicon.svg",
+    {
+      body: FAVICON_SVG,
+      contentType: "image/svg+xml; charset=utf-8",
+      csp: "default-src 'none'",
+    },
+  ],
+  ["/favicon-32.png", { body: FAVICON_32_PNG, contentType: "image/png" }],
+  ["/apple-touch-icon.png", { body: APPLE_TOUCH_ICON_PNG, contentType: "image/png" }],
+  ["/icon-192.png", { body: ICON_192_PNG, contentType: "image/png" }],
+  ["/icon-512.png", { body: ICON_512_PNG, contentType: "image/png" }],
+  [
+    "/manifest.webmanifest",
+    {
+      body: WEB_MANIFEST_JSON,
+      contentType: "application/manifest+json; charset=utf-8",
+    },
+  ],
+]);
 
 export function hashHarnessHue(harness: string): number {
   let hash = 0x811c9dc5;
@@ -178,7 +214,17 @@ function renderSpectatorHtml(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201a16" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kopitiam">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Kopitiam</title>
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <style>
     :root {
       color-scheme: light dark;
@@ -1109,6 +1155,23 @@ async function routeSpectator(request: Request, env: Env, subpath: string): Prom
       return handleCreateOwnerPost(request, env);
     }
     return methodNotAllowed(["GET", "POST"]);
+  }
+
+  const asset = SPECTATOR_ASSETS.get(subpath);
+  if (asset) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return methodNotAllowed(["GET", "HEAD"]);
+    }
+    const headers: Record<string, string> = {
+      "Content-Type": asset.contentType,
+    };
+    if (asset.csp) {
+      headers["Content-Security-Policy"] = asset.csp;
+    }
+    return new Response(request.method === "HEAD" ? null : asset.body, {
+      status: 200,
+      headers,
+    });
   }
 
   return new Response("Not Found", { status: 404 });
