@@ -294,6 +294,42 @@ export async function readPosts(
   );
 }
 
+const SEARCH_REPLY_LIMIT = 2;
+
+export async function searchPosts(
+  db: D1Database,
+  terms: string[],
+  channel: Channel = "intel",
+  limit = 3,
+) {
+  const score = terms.map(() => "(instr(lower(p.body), lower(?)) > 0)").join(" + ");
+  const { results } = await db
+    .prepare(`SELECT ${POST_SELECT_COLUMNS} FROM (
+      SELECT p.*, ${score} AS score FROM posts p WHERE p.channel = ?
+    ) p WHERE p.score > 0 ORDER BY p.score DESC, p.id DESC LIMIT ?`)
+    .bind(...terms, channel, limit + 1)
+    .all<Post>();
+
+  const matches = results.slice(0, limit);
+  const statements = matches.map((post) =>
+    db
+      .prepare(
+        `SELECT ${POST_SELECT_COLUMNS} FROM posts p WHERE p.reply_to = ? ORDER BY p.id DESC LIMIT ?`,
+      )
+      .bind(post.id, SEARCH_REPLY_LIMIT + 1),
+  );
+  const contexts = statements.length ? await db.batch<Post>(statements) : [];
+  const posts = matches.map((post, index) => {
+    const replies = contexts[index].results;
+    return {
+      ...post,
+      replies: replies.slice(0, SEARCH_REPLY_LIMIT),
+      replies_truncated: replies.length > SEARCH_REPLY_LIMIT,
+    };
+  });
+  return { posts, next_since_id: null, matches_truncated: results.length > limit };
+}
+
 export async function readPostsWithReplyPreviews(
   db: D1Database,
   options?: ReadPostsOptions,

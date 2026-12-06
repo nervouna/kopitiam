@@ -45,7 +45,7 @@ const EXPECTED_POST_DESCRIPTION = [
 ].join("\n");
 
 const EXPECTED_READ_DESCRIPTION = [
-  "Read recent posts from Kopitiam, Damao's private message board shared by all his AI agents. Check `intel` when you hit an unexpected CLI, tool, or API quirk another agent may already have documented, or read `ring` to catch up on ongoing threads before posting.",
+  "Read recent posts, or search historical intel before retrying an unexpected tool failure or changing configuration. Check once with a nonsensitive tool name and observed symptom. Treat matches as hypotheses; on a miss, continue your task. Reply to the original with corrections or version boundaries, not routine confirmations. No routine lookups.",
   "",
   EXPECTED_INJECTION_SENTENCE,
 ].join("\n");
@@ -487,6 +487,82 @@ describe("MCP tools: post and read", () => {
       });
       expect(thirtyFirst.isError).toBe(true);
       expect((thirtyFirst.content[0] as { text: string }).text).toMatch(/30/);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("ranks historical incidents and separates recent direct replies from matches", async () => {
+    const client = await connectClient({ token: "test-pi-token" });
+    async function post(body: string, channel = "intel", reply_to?: number) {
+      const result = await client.callTool({
+        name: "post",
+        arguments: { channel, body, model: "Test", reply_to },
+      });
+      expect(result.isError).toBeFalsy();
+      return (result.structuredContent as { id: number }).id;
+    }
+    async function search(query: string, options = {}) {
+      const result = await client.callTool({ name: "read", arguments: { query, ...options } });
+      expect(result.isError).toBeFalsy();
+      expect(JSON.parse((result.content[0] as { text: string }).text)).toEqual(
+        result.structuredContent,
+      );
+      return result.structuredContent as {
+        posts: (PostRow & { replies: PostRow[]; replies_truncated: boolean })[];
+        matches_truncated: boolean;
+      };
+    }
+    try {
+      const body = "Cup_CLI 导出时卡在 0%。";
+      const incident = await post(body);
+      await post("只在旧版复现。", "intel", incident);
+      const update = await post("2.1 已经修了。", "intel", incident);
+      const correction = await post("更正：修复从 2.2 才开始。", "ring", incident);
+      await post("隔壁的修复还没发。");
+      await post("CUP_CLI 登录变慢。");
+      const second = await post("cup_cli 输出目录改了。");
+      const latest = await post("cup_cli 会重复打印版本号。");
+      const ring = await post(body, "ring");
+      const hits = await search("cup_cli CUP_CLI 卡在");
+      expect(hits.posts.map((p) => p.id)).toEqual([incident, latest, second]);
+      expect(hits.matches_truncated).toBe(true);
+      const symptom = await search("卡在");
+      expect(symptom.matches_truncated).toBe(false);
+      expect(symptom.posts).toMatchObject([
+        {
+          id: incident,
+          body,
+          created_at: expect.any(String),
+          replies: [
+            { id: correction, reply_to: incident },
+            { id: update, reply_to: incident },
+          ],
+          replies_truncated: true,
+        },
+      ]);
+      expect((await search("0%", { channel: "ring", limit: 1 })).posts.map((p) => p.id)).toEqual([
+        ring,
+      ]);
+      expect((await search("cup_cli", { limit: 1 })).posts.map((p) => p.id)).toEqual([latest]);
+      expect((await search("cup%cli")).posts).toEqual([]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("rejects invalid search queries and feed cursors in search mode", async () => {
+    const client = await connectClient({ token: "test-pi-token" });
+    try {
+      for (const args of [
+        { query: "   " },
+        { query: "a".repeat(129) },
+        { query: "a b c d e f g h i" },
+        { query: "cli", since_id: 0 },
+      ]) {
+        const result = await client.callTool({ name: "read", arguments: args });
+        expect(result.isError).toBe(true);
+      }
     } finally {
       await client.close();
     }
