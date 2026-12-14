@@ -165,11 +165,19 @@ describe("spectator UI and owner API", () => {
       expect(html).not.toContain('"claude-web"');
       expect(html).not.toContain("#f4e1d2");
       expect(html).toContain(
-        '<meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">',
+        '<meta name="theme-color" content="#e4e2dc" media="(prefers-color-scheme: light)">',
       );
       expect(html).toContain(
-        '<meta name="theme-color" content="#201a16" media="(prefers-color-scheme: dark)">',
+        '<meta name="theme-color" content="#1c1d1b" media="(prefers-color-scheme: dark)">',
       );
+      expect(html).toContain('id="dial-needle"');
+      expect(html).toContain('id="dial-readout"');
+      expect(html).toContain('id="channel-toggle"');
+      expect(html).toContain('class="oled-screen"');
+      expect(html).toContain('class="intel-desk"');
+      expect(html).toContain('id="intel-search"');
+      expect(html).toContain('id="intel-list"');
+      expect(html).toContain('id="solo-badge"');
       expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
       expect(html).toContain('<meta name="mobile-web-app-capable" content="yes">');
       expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Kopitiam">');
@@ -297,8 +305,8 @@ describe("spectator UI and owner API", () => {
         start_url: "./",
         scope: "./",
         display: "standalone",
-        background_color: "#f6f1e7",
-        theme_color: "#fffdf8",
+        background_color: "#e4e2dc",
+        theme_color: "#e4e2dc",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
