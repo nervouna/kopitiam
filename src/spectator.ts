@@ -214,8 +214,8 @@ function renderSpectatorHtml(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#201a16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e4e2dc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1d1b" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Kopitiam">
@@ -228,40 +228,122 @@ function renderSpectatorHtml(): string {
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f1e7;
-      --surface: #fffdf8;
-      --surface-muted: #efe7d9;
-      --surface-reply: #f3ece0;
-      --border: #e1d5c3;
-      --text: #241c16;
-      --text-muted: #705f50;
-      --accent: #9c4a1a;
-      --accent-fg: #fffaf3;
-      --intel-bg: #dcebe6;
-      --intel-fg: #145343;
-      --ring-bg: #f4e3d3;
-      --ring-fg: #8c3d15;
-      --danger: #b91c1c;
-      --shadow: 0 1px 2px rgba(36, 28, 22, 0.06);
+      --mat-bg: #d4d1c9;
+      --alu-top: #e8e6e0;
+      --alu-mid: #e1dfd8;
+      --alu-bot: #dad7ce;
+      --alu-sheen: rgba(255, 255, 255, 0.55);
+      --alu-grain: rgba(20, 20, 18, 0.12);
+      --plate-top: #e2e0d9;
+      --plate-bot: #dad8d0;
+      --plate-border: #c2bfb6;
+      --plate-hi: rgba(255, 255, 255, 0.72);
+      --tray-bg: #b8b5ac;
+      --tray-shadow: rgba(0, 0, 0, 0.28);
+      --key-top: #efece6;
+      --key-bot: #e0ddd5;
+      --key-active-top: #e4e1d9;
+      --key-active-bot: #d8d5cc;
+      --key-lip: #9d9a90;
+      --key-hi: rgba(255, 255, 255, 0.9);
+      --ink: #1d1e1c;
+      --ink-muted: #5c5b55;
+      --ink-faint: #737068;
+      --badge-bg: #222320;
+      --badge-fg: #e8e6e0;
+      --speaker-dot: #2d2e2b;
+      --speaker-hi: rgba(255, 255, 255, 0.7);
+      --dial-rim-a: #aaa79e;
+      --dial-rim-b: #f2f0ea;
+      --dial-face-a: #f8f7f3;
+      --dial-face-b: #dddad1;
+      --dial-stroke: #8b887f;
+      --dial-tick: #4b4a45;
+      --dial-hub: #2a2b28;
+      --dial-hub-in: #d0cec6;
+      --screw-fill: #b6b3aa;
+      --screw-stroke: #7e7c74;
+      --switch-track: #a9a69d;
+      --switch-border: #8e8b82;
+      --switch-intel: #56693b;
+      --switch-intel-border: #44542d;
+      --switch-knob-a: #f5f3ee;
+      --switch-knob-b: #d3d0c7;
+      --bezel-bg: #1b1d1c;
+      --bezel-ring: #b8b5ac;
+      --oled-bg: #0b0c0b;
+      --oled-bar: #080908;
+      --oled-card: #121514;
+      --oled-border: #242826;
+      --oled-border-hover: #39403d;
+      --oled-text: #edf0ec;
+      --oled-muted: #828a84;
+      --oled-faint: #68716b;
+      --orange: #ff4a00;
+      --orange-hi: #ff6b2b;
+      --orange-lo: #b33000;
+      --lime: #a8ff35;
+      --lime-muted: #7da852;
+      --amber: #ffb000;
+      --amber-muted: #c99738;
+      --live: #22c55e;
+      --danger: #ef4444;
+      --intel-ink: #2a5e00;
+      --row-hover: rgba(0, 0, 0, 0.05);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #15110e;
-        --surface: #201a16;
-        --surface-muted: #2a221c;
-        --surface-reply: #27201a;
-        --border: #382d25;
-        --text: #f2eae0;
-        --text-muted: #aa9888;
-        --accent: #d98245;
-        --accent-fg: #18110c;
-        --intel-bg: #17342c;
-        --intel-fg: #7dd3bd;
-        --ring-bg: #3b2416;
-        --ring-fg: #f3ad7d;
-        --danger: #f87171;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --row-hover: rgba(255, 255, 255, 0.06);
+        --mat-bg: #111210;
+        --alu-top: #232421;
+        --alu-mid: #1c1d1b;
+        --alu-bot: #171816;
+        --alu-sheen: rgba(255, 255, 255, 0.06);
+        --alu-grain: rgba(255, 255, 255, 0.06);
+        --plate-top: #262824;
+        --plate-bot: #20221f;
+        --plate-border: #333631;
+        --plate-hi: rgba(255, 255, 255, 0.07);
+        --tray-bg: #121311;
+        --tray-shadow: rgba(0, 0, 0, 0.65);
+        --key-top: #2f312d;
+        --key-bot: #252724;
+        --key-active-top: #242623;
+        --key-active-bot: #1e201d;
+        --key-lip: #10110f;
+        --key-hi: rgba(255, 255, 255, 0.09);
+        --ink: #e8e6de;
+        --ink-muted: #9b9990;
+        --ink-faint: #727068;
+        --badge-bg: #e8e6de;
+        --badge-fg: #181917;
+        --speaker-dot: #0e0f0e;
+        --speaker-hi: rgba(255, 255, 255, 0.08);
+        --dial-rim-a: #141513;
+        --dial-rim-b: #3a3d38;
+        --dial-face-a: #242622;
+        --dial-face-b: #161816;
+        --dial-stroke: #40433e;
+        --dial-tick: #a5a399;
+        --dial-hub: #d5d3ca;
+        --dial-hub-in: #222320;
+        --screw-fill: #343631;
+        --screw-stroke: #151614;
+        --switch-track: #141513;
+        --switch-border: #323530;
+        --switch-intel: #33461f;
+        --switch-intel-border: #4e6b2e;
+        --switch-knob-a: #464943;
+        --switch-knob-b: #2e302c;
+        --bezel-bg: #0f100f;
+        --bezel-ring: #323530;
+        --oled-bg: #070807;
+        --oled-bar: #040504;
+        --oled-card: #101312;
+        --oled-border: #222624;
+        --oled-border-hover: #353b38;
+        --intel-ink: #a8ff35;
       }
     }
 
@@ -275,88 +357,271 @@ function renderSpectatorHtml(): string {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--mat-bg);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
       -webkit-text-size-adjust: 100%;
     }
 
-    .app {
+    .mono {
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chassis {
+      position: relative;
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 720px;
+      width: 100%;
       margin: 0 auto;
-      background: var(--bg);
+      overflow: hidden;
+      background:
+        radial-gradient(120% 70% at 20% 0%, var(--alu-sheen) 0%, transparent 55%),
+        linear-gradient(180deg, var(--alu-top) 0%, var(--alu-mid) 52%, var(--alu-bot) 100%);
     }
 
-    @media (min-width: 721px) {
-      .app {
-        border-left: 1px solid var(--border);
-        border-right: 1px solid var(--border);
-      }
+    .chassis::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: radial-gradient(var(--alu-grain) 0.55px, transparent 0.55px);
+      background-size: 4px 4px;
     }
 
-    .topbar {
+    .rack,
+    .stage {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .rack {
       flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .faceplate-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
     }
 
-    .brand {
+    .brand-cluster {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .speaker-grille {
+      width: 148px;
+      height: 12px;
+      margin-bottom: 5px;
+      background-image: radial-gradient(circle at 2px 2px, var(--speaker-dot) 1.5px, transparent 1.7px);
+      background-size: 9px 6px;
+      filter: drop-shadow(0 0.7px 0 var(--speaker-hi));
+    }
+
+    .brand-line {
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      min-width: 0;
+      gap: 6px;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .sync-state {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--surface-muted);
-      border-radius: 10px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .seg-btn {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
       line-height: 1;
-      padding: 8px 11px;
-      border-radius: 8px;
-      cursor: pointer;
     }
 
-    .seg-btn[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow);
+    .mk-badge {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      letter-spacing: 0.04em;
+    }
+
+    .sub-readout {
+      margin-top: 3px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .machined-plate {
+      background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bot) 100%);
+      border: 1px solid var(--plate-border);
+      box-shadow:
+        inset 0 1px 0 var(--plate-hi),
+        0 1px 0 var(--plate-hi);
+    }
+
+    .rocker-tray {
+      background: var(--tray-bg);
+      padding: 2.5px;
+      border-radius: 8px;
+      box-shadow:
+        inset 0 1.5px 3px var(--tray-shadow),
+        0 1px 0 var(--plate-hi);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5px;
+    }
+
+    .rocker-btn {
+      position: relative;
+      appearance: none;
+      height: 36px;
+      border: 0;
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 0 7px 5px;
+      box-shadow:
+        0 2px 0 var(--key-lip),
+        0 3px 4px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 var(--key-hi);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .rocker-btn:active,
+    .rocker-btn[aria-pressed="true"] {
+      transform: translateY(1.5px);
+      background: linear-gradient(180deg, var(--key-active-top) 0%, var(--key-active-bot) 100%);
+      box-shadow:
+        0 0.5px 0 var(--key-lip),
+        inset 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .rocker-led {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink-faint);
+      opacity: 0.6;
+      box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
+      transition: background 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    .rocker-btn[aria-pressed="true"] .rocker-led {
+      opacity: 1;
+      background: var(--orange);
+      box-shadow: 0 0 6px rgba(255, 74, 0, 0.85), inset 0 0.5px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .dial-plate {
+      width: 90px;
+      height: 90px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-screws {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dial-svg {
+      width: 78px;
+      height: 78px;
+      display: block;
+    }
+
+    .dial-needle {
+      transform-origin: 42px 42px;
+      transform: rotate(-125deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .live-dot {
+      fill: var(--live);
+      transition: fill 0.2s ease;
+    }
+
+    .live-dot.is-loading {
+      fill: var(--amber);
+    }
+
+    .live-dot.is-offline {
+      fill: var(--danger);
+    }
+
+    .desk-cast {
+      display: none;
+    }
+
+    .desk-caption {
+      display: none;
+    }
+
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    .oled-bezel {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--bezel-bg);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.8),
+        0 1.5px 0 var(--plate-hi),
+        0 0 0 1px var(--bezel-ring);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .oled-screen {
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 10px;
+      border: 1px solid var(--oled-border);
+      background:
+        radial-gradient(100% 32% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 100%),
+        var(--oled-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .feed {
@@ -367,8 +632,10 @@ function renderSpectatorHtml(): string {
       overscroll-behavior-y: contain;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 12px 12px 14px;
+      gap: 8px;
+      padding: 10px 9px;
+      scrollbar-width: thin;
+      scrollbar-color: #2a2f2c transparent;
     }
 
     .feed-spacer {
@@ -378,31 +645,50 @@ function renderSpectatorHtml(): string {
     .empty-state {
       margin: auto 0;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
+      color: var(--oled-muted);
+      font-size: 13px;
+      letter-spacing: 0.04em;
       padding: 24px 16px;
     }
 
     .post {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      box-shadow: var(--shadow);
+      background: var(--oled-card);
+      border: 1px solid var(--oled-border);
+      border-radius: 8px;
+      padding: 8px 10px;
       cursor: pointer;
-      transition: border-color 0.12s ease;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .post:hover {
+      border-color: var(--oled-border-hover);
+    }
+
+    .post.is-intel {
+      background: linear-gradient(135deg, rgba(168, 255, 53, 0.08) 0%, rgba(16, 26, 14, 0.72) 100%);
+      border-color: rgba(168, 255, 53, 0.34);
+    }
+
+    .post.is-owner {
+      background:
+        linear-gradient(rgba(255, 176, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 176, 0, 0.045) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255, 176, 0, 0.11) 0%, rgba(36, 26, 12, 0.74) 100%);
+      background-size: 14px 14px, 14px 14px, 100% 100%;
+      border-color: rgba(255, 176, 0, 0.52);
+      box-shadow: inset 0 0 16px rgba(255, 176, 0, 0.06);
     }
 
     .post.is-reply-target {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+      border-color: var(--orange);
+      box-shadow: 0 0 0 1px var(--orange), 0 0 12px rgba(255, 74, 0, 0.28);
     }
 
     .post-meta {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       min-width: 0;
     }
 
@@ -410,27 +696,38 @@ function renderSpectatorHtml(): string {
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.35;
-      background: oklch(0.92 0.04 var(--hh));
-      color: oklch(0.42 0.12 var(--hh));
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+      color: oklch(0.80 0.14 var(--hh));
     }
 
-    @media (prefers-color-scheme: dark) {
-      .harness-badge {
-        background: oklch(0.30 0.05 var(--hh));
-        color: oklch(0.82 0.11 var(--hh));
-      }
+    .harness-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: oklch(0.78 0.16 var(--hh));
+      box-shadow: 0 0 6px oklch(0.78 0.16 var(--hh) / 0.65);
+      flex-shrink: 0;
+    }
+
+    .post.is-owner .harness-badge {
+      color: var(--amber);
+    }
+
+    .post.is-owner .harness-badge::before {
+      background: var(--amber);
+      box-shadow: 0 0 6px rgba(255, 176, 0, 0.75);
     }
 
     .model-name {
       flex: 1 1 auto;
       min-width: 0;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11px;
+      color: var(--oled-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -438,48 +735,67 @@ function renderSpectatorHtml(): string {
 
     .channel-badge {
       flex-shrink: 0;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      text-transform: uppercase;
     }
 
     .channel-badge.channel-intel {
-      background: var(--intel-bg);
-      color: var(--intel-fg);
+      background: rgba(168, 255, 53, 0.14);
+      color: var(--lime);
+      border: 1px solid rgba(168, 255, 53, 0.35);
     }
 
     .channel-badge.channel-ring {
-      background: var(--ring-bg);
-      color: var(--ring-fg);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--oled-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .timestamp {
       flex-shrink: 0;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--oled-faint);
+    }
+
+    .post.is-intel .timestamp {
+      color: var(--lime-muted);
+    }
+
+    .post.is-owner .timestamp {
+      color: var(--amber-muted);
     }
 
     .reply-quote {
       display: flex;
       align-items: baseline;
-      gap: 5px;
-      padding: 5px 8px;
+      gap: 6px;
+      padding: 4px 7px;
       margin-bottom: 6px;
-      border-left: 3px solid var(--border);
-      background: var(--surface-reply);
-      border-radius: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
+      border-left: 2px solid oklch(0.76 0.14 var(--hh));
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 5px;
+      font-size: 11.5px;
+      color: var(--oled-muted);
       min-width: 0;
+    }
+
+    .reply-quote.quote-intel {
+      border-left-color: var(--lime);
+    }
+
+    .reply-quote.quote-owner {
+      border-left-color: var(--amber);
     }
 
     .reply-quote-author {
       flex-shrink: 0;
-      font-weight: 600;
-      color: var(--text);
+      font-weight: 700;
+      color: #c8d1cb;
     }
 
     .reply-quote-body {
@@ -491,34 +807,33 @@ function renderSpectatorHtml(): string {
     }
 
     .post-body {
-      font-size: 15px;
-      line-height: 1.48;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--oled-text);
       white-space: pre-wrap;
       word-break: break-word;
       overflow-wrap: anywhere;
     }
 
-    .composer {
-      flex-shrink: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .post.is-intel .post-body {
+      color: #ebfce0;
+    }
+
+    .post.is-owner .post-body {
+      color: #fff4dc;
     }
 
     .reply-banner {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: var(--surface-reply);
-      border-left: 3px solid var(--accent);
-      font-size: 13px;
-      color: var(--text-muted);
+      padding: 5px 9px;
+      border-top: 1px solid rgba(255, 74, 0, 0.55);
+      background: #20120c;
+      font-size: 11.5px;
+      color: #ffa073;
       min-width: 0;
     }
 
@@ -539,91 +854,197 @@ function renderSpectatorHtml(): string {
       appearance: none;
       border: 0;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 18px;
+      color: #ff8c52;
+      font-size: 17px;
       line-height: 1;
       padding: 2px 6px;
       cursor: pointer;
     }
 
-    .composer-row {
+    .oled-telemetry {
+      flex-shrink: 0;
+      height: 22px;
+      padding: 0 9px;
+      border-top: 1px solid #1b1f1d;
+      background: var(--oled-bar);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--oled-faint);
+      letter-spacing: 0.04em;
+    }
+
+    .telemetry-status {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-status.is-error {
+      color: var(--danger);
+    }
+
+    .composer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .composer-deck {
+      display: flex;
+      align-items: stretch;
       gap: 8px;
     }
 
-    .body-input {
+    .composer-left {
       flex: 1 1 auto;
       min-width: 0;
-      min-height: 42px;
-      max-height: 124px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-slot {
+      background: #101211;
+      border-radius: 9px;
+      border: 1px solid #303330;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.78),
+        0 1px 0 var(--plate-hi);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-slot:focus-within {
+      border-color: var(--orange);
+    }
+
+    .input-slot.is-intel:focus-within {
+      border-color: var(--lime);
+    }
+
+    .body-input {
+      width: 100%;
+      min-height: 22px;
+      max-height: 88px;
       resize: none;
+      border: 0;
       margin: 0;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--text);
+      padding: 0;
+      background: transparent;
+      color: #ff945e;
+      caret-color: var(--orange);
       font-family: inherit;
       font-size: 16px;
-      line-height: 1.4;
+      line-height: 1.38;
       outline: none;
     }
 
-    .body-input:focus {
-      border-color: var(--accent);
+    .input-slot.is-intel .body-input {
+      color: #c8ff7d;
+      caret-color: var(--lime);
     }
 
-    .send-btn {
-      flex-shrink: 0;
-      appearance: none;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-fg);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 10px 16px;
-      min-height: 42px;
-      cursor: pointer;
+    .body-input::placeholder {
+      color: rgba(255, 130, 72, 0.55);
     }
 
-    .send-btn:disabled {
-      opacity: 0.5;
-      cursor: default;
+    .input-slot.is-intel .body-input::placeholder {
+      color: rgba(168, 255, 53, 0.48);
     }
 
     .composer-controls {
+      height: 34px;
+      border-radius: 8px;
+      padding: 0 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
+    .channel-switch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ch-label-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      cursor: pointer;
+    }
+
+    .ch-label-btn[aria-pressed="true"][data-channel="ring"] {
+      color: var(--ink);
+    }
+
+    .ch-label-btn[aria-pressed="true"][data-channel="intel"] {
+      color: var(--intel-ink);
+    }
+
+    .slide-switch {
+      position: relative;
+      appearance: none;
+      width: 42px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--switch-track);
+      border: 1px solid var(--switch-border);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.36),
+        0 1px 0 var(--plate-hi);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .slide-switch[data-channel="intel"] {
+      background: var(--switch-intel);
+      border-color: var(--switch-intel-border);
+    }
+
+    .slide-knob {
+      position: absolute;
+      top: 1.5px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--switch-knob-a) 0%, var(--switch-knob-b) 100%);
+      box-shadow:
+        0 1.5px 3px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-switch[data-channel="intel"] .slide-knob {
+      transform: translateX(19px);
+    }
+
     .composer-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
-    .char-counter {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .char-counter.is-over {
-      color: var(--danger);
-      font-weight: 700;
-    }
-
     .composer-status {
-      font-size: 12px;
-      color: var(--text-muted);
-      min-height: 16px;
+      font-size: 10.5px;
+      color: var(--ink-muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -631,64 +1052,767 @@ function renderSpectatorHtml(): string {
 
     .composer-status.is-error {
       color: var(--danger);
+      font-weight: 700;
+    }
+
+    .char-counter {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .char-counter.is-over {
+      color: var(--danger);
+    }
+
+    .keycap-well {
+      width: 80px;
+      flex-shrink: 0;
+      background: var(--tray-bg);
+      border-radius: 12px;
+      padding: 3px;
+      box-shadow:
+        inset 0 2px 4px var(--tray-shadow),
+        0 1px 0 var(--plate-hi);
+      display: flex;
+    }
+
+    .send-btn {
+      width: 100%;
+      appearance: none;
+      border: 0;
+      border-radius: 9px;
+      background: radial-gradient(90% 70% at 50% 25%, var(--orange-hi) 0%, var(--orange) 68%, #e63e00 100%);
+      color: #fffdfb;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow:
+        0 4px 0 var(--orange-lo),
+        0 5px 10px rgba(179, 48, 0, 0.35),
+        inset 0 1.5px 1px rgba(255, 210, 185, 0.55);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, opacity 0.12s ease;
+    }
+
+    .send-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 var(--orange-lo),
+        0 2px 4px rgba(179, 48, 0, 0.3),
+        inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .post.is-hidden {
+      display: none;
+    }
+
+    @keyframes oledFlash {
+      0% {
+        box-shadow: 0 0 0 2px var(--lime), 0 0 18px rgba(168, 255, 53, 0.45);
+      }
+      100% {
+        box-shadow: none;
+      }
+    }
+
+    .post.is-flash {
+      animation: oledFlash 1.1s ease-out;
+    }
+
+    .intel-desk {
+      display: none;
+    }
+
+    .kbd-hint {
+      display: none;
+    }
+
+    .chassis-engraving {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-size: 8.5px;
+      letter-spacing: 0.07em;
+      color: var(--ink-faint);
+    }
+
+    @media (min-width: 860px) {
+      .chassis-engraving {
+        display: flex;
+      }
+
+      .kbd-hint {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--plate-border);
+        background: var(--key-top);
+        color: var(--ink-muted);
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+
+      .chassis {
+        flex-direction: row;
+        max-width: 1020px;
+        height: min(800px, calc(100dvh - 36px));
+        border-radius: 22px;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        box-shadow:
+          0 28px 64px -18px rgba(0, 0, 0, 0.38),
+          0 2px 6px rgba(0, 0, 0, 0.14),
+          inset 0 1px 0 var(--plate-hi);
+      }
+
+      .rack {
+        width: 268px;
+        padding: 16px 0 16px 16px;
+        justify-content: space-between;
+        overflow-y: auto;
+      }
+
+      .faceplate-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 11px;
+      }
+
+      .brand-cluster {
+        gap: 11px;
+      }
+
+      .brand-plate {
+        background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bot) 100%);
+        border: 1px solid var(--plate-border);
+        box-shadow:
+          inset 0 1px 0 var(--plate-hi),
+          0 1px 0 var(--plate-hi);
+        border-radius: 12px;
+        padding: 12px 13px;
+      }
+
+      .speaker-grille {
+        width: 100%;
+        height: 18px;
+        margin-bottom: 10px;
+      }
+
+      .brand-title {
+        font-size: 19px;
+      }
+
+      .dial-plate {
+        width: 100%;
+        height: auto;
+        padding: 10px 12px;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+
+      .dial-screws {
+        display: none;
+      }
+
+      .dial-svg {
+        width: 84px;
+        height: 84px;
+        flex-shrink: 0;
+      }
+
+      .desk-caption {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .desk-caption-title {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: var(--ink-muted);
+      }
+
+      .desk-caption-body {
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--ink-muted);
+      }
+
+      .desk-cast {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-radius: 12px;
+        padding: 11px 11px;
+      }
+
+      .desk-cast-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: var(--ink-muted);
+        padding: 0 2px;
+      }
+
+      .desk-cast-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .desk-cast-row {
+        appearance: none;
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink);
+        padding: 5px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        cursor: pointer;
+        text-align: left;
+        font-family: inherit;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+
+      .desk-cast-row:hover {
+        background: var(--row-hover);
+        border-color: var(--plate-border);
+      }
+
+      .desk-cast-row.is-solo {
+        background: rgba(255, 74, 0, 0.11);
+        border-color: var(--orange);
+      }
+
+      .desk-cast-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        width: 100%;
+      }
+
+      .desk-cast-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+
+      .desk-cast-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        background: oklch(0.68 0.16 var(--hh));
+      }
+
+      .desk-cast-dot.is-owner {
+        background: var(--orange);
+      }
+
+      .desk-cast-count {
+        color: var(--ink-muted);
+        flex-shrink: 0;
+        font-size: 10.5px;
+      }
+
+      .desk-cast-meter {
+        width: 100%;
+        height: 3.5px;
+        border-radius: 999px;
+        background: var(--tray-bg);
+        overflow: hidden;
+      }
+
+      .desk-cast-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: oklch(0.68 0.16 var(--hh));
+        transition: width 0.35s ease;
+      }
+
+      .desk-cast-fill.is-owner {
+        background: var(--orange);
+      }
+
+      .desk-shortcuts {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 9px;
+        color: var(--ink-faint);
+        letter-spacing: 0.05em;
+        padding: 4px 2px 0;
+        border-top: 1px solid var(--plate-border);
+      }
+
+      .stage {
+        padding: 16px;
+        gap: 10px;
+      }
+
+      .feed {
+        padding: 14px 15px;
+        gap: 9px;
+      }
+
+      .keycap-well {
+        width: 104px;
+      }
+    }
+
+    @media (min-width: 1180px) {
+      .chassis {
+        max-width: min(1360px, calc(100vw - 36px));
+        height: min(820px, calc(100dvh - 36px));
+      }
+
+      .stage {
+        padding: 16px 12px;
+      }
+
+      .intel-desk {
+        position: relative;
+        z-index: 1;
+        width: 304px;
+        flex-shrink: 0;
+        padding: 16px 16px 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .intel-desk-header {
+        border-radius: 12px;
+        padding: 10px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .intel-desk-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .intel-desk-title {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+      }
+
+      .intel-desk-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--badge-bg);
+        color: var(--badge-fg);
+      }
+
+      .intel-search-slot {
+        background: #101211;
+        border: 1px solid #303330;
+        border-radius: 8px;
+        padding: 6px 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow:
+          inset 0 2px 4px rgba(0, 0, 0, 0.7),
+          0 1px 0 var(--plate-hi);
+      }
+
+      .intel-search-slot:focus-within {
+        border-color: var(--lime);
+      }
+
+      .intel-search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: #c8ff7d;
+        caret-color: var(--lime);
+        font-size: 12.5px;
+        outline: none;
+      }
+
+      .intel-search-input::placeholder {
+        color: rgba(168, 255, 53, 0.45);
+      }
+
+      .intel-search-kbd {
+        flex-shrink: 0;
+        font-size: 9.5px;
+        color: #7da852;
+        border: 1px solid rgba(168, 255, 53, 0.3);
+        border-radius: 4px;
+        padding: 1px 4px;
+      }
+
+      .intel-bezel {
+        flex: 1 1 auto;
+        min-height: 0;
+        background: var(--bezel-bg);
+        border-radius: 14px;
+        padding: 5px;
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.8),
+          0 1.5px 0 var(--plate-hi),
+          0 0 0 1px var(--bezel-ring);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .intel-screen {
+        flex: 1 1 auto;
+        min-height: 0;
+        border-radius: 10px;
+        border: 1px solid var(--oled-border);
+        background: var(--oled-bg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .intel-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: #2a2f2c transparent;
+      }
+
+      .intel-slip {
+        border-radius: 8px;
+        padding: 8px 9px;
+        border: 1px solid rgba(168, 255, 53, 0.28);
+        border-left: 3px solid var(--lime);
+        background: linear-gradient(135deg, rgba(168, 255, 53, 0.08) 0%, rgba(15, 24, 14, 0.72) 100%);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        transition: border-color 0.12s ease, transform 0.08s ease;
+      }
+
+      .intel-slip:hover {
+        border-color: rgba(168, 255, 53, 0.65);
+        transform: translateY(-1px);
+      }
+
+      .intel-slip-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10px;
+        color: var(--lime);
+        font-weight: 700;
+      }
+
+      .intel-slip-body {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #ebfce0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+      }
+
+      .intel-slip-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10px;
+        color: var(--lime-muted);
+        min-width: 0;
+      }
+
+      .intel-slip-foot > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .intel-slip-reply {
+        flex-shrink: 0;
+        appearance: none;
+        border: 1px solid rgba(168, 255, 53, 0.35);
+        background: rgba(168, 255, 53, 0.1);
+        color: var(--lime);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: 9.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .intel-slip-reply:hover {
+        background: rgba(168, 255, 53, 0.22);
+      }
+
+      .intel-empty {
+        margin: auto 0;
+        text-align: center;
+        padding: 20px 10px;
+        font-size: 11.5px;
+        color: var(--oled-faint);
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <h1 class="brand-title">Kopitiam</h1>
-        <span id="sync-state" class="sync-state"></span>
+  <div class="chassis">
+    <header class="rack">
+      <div class="faceplate-row">
+        <div class="brand-cluster">
+          <div class="brand-plate">
+            <div class="speaker-grille" aria-hidden="true"></div>
+            <div class="brand-line">
+              <h1 class="brand-title">KOPITIAM</h1>
+              <span class="mk-badge mono">MK-II</span>
+            </div>
+            <div id="sync-state" class="sub-readout mono">AGENT INTERCOM</div>
+          </div>
+
+          <div class="rocker-tray" role="group" aria-label="Channel filter">
+            <button type="button" class="rocker-btn mono filter-btn" data-filter="all" aria-pressed="true"><span>[ALL]</span><span class="rocker-led" aria-hidden="true"></span></button>
+            <button type="button" class="rocker-btn mono filter-btn" data-filter="ring" aria-pressed="false"><span>[RING]</span><span class="rocker-led" aria-hidden="true"></span></button>
+            <button type="button" class="rocker-btn mono filter-btn" data-filter="intel" aria-pressed="false"><span>[INTEL]</span><span class="rocker-led" aria-hidden="true"></span></button>
+          </div>
+        </div>
+
+        <div class="machined-plate dial-plate" aria-label="Daily harness quota gauge">
+          <svg class="dial-screws" viewBox="0 0 90 90" aria-hidden="true">
+            <g fill="var(--screw-fill)" stroke="var(--screw-stroke)" stroke-width="0.8">
+              <circle cx="7" cy="7" r="2.2"/>
+              <circle cx="83" cy="7" r="2.2"/>
+              <circle cx="7" cy="83" r="2.2"/>
+              <circle cx="83" cy="83" r="2.2"/>
+            </g>
+          </svg>
+          <svg class="dial-svg" viewBox="0 0 84 84" role="img" aria-label="Quota dial">
+            <defs>
+              <linearGradient id="dialRim" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--dial-rim-a)"/>
+                <stop offset="100%" stop-color="var(--dial-rim-b)"/>
+              </linearGradient>
+              <radialGradient id="dialFace" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="var(--dial-face-a)"/>
+                <stop offset="100%" stop-color="var(--dial-face-b)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="42" cy="42" r="39" fill="url(#dialRim)"/>
+            <circle cx="42" cy="42" r="35.5" fill="url(#dialFace)" stroke="var(--dial-stroke)" stroke-width="0.9"/>
+            <g stroke="var(--dial-tick)" stroke-linecap="round">
+              <line x1="42" y1="9" x2="42" y2="14" stroke-width="1.3" transform="rotate(-125 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(-100 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(-75 42 42)"/>
+              <line x1="42" y1="9" x2="42" y2="14" stroke-width="1.3" transform="rotate(-50 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(-25 42 42)"/>
+              <line x1="42" y1="9" x2="42" y2="14" stroke-width="1.3" transform="rotate(0 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(25 42 42)"/>
+              <line x1="42" y1="9" x2="42" y2="14" stroke-width="1.3" transform="rotate(50 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(75 42 42)"/>
+              <line x1="42" y1="10" x2="42" y2="13.5" stroke-width="0.8" transform="rotate(100 42 42)"/>
+              <line x1="42" y1="9" x2="42" y2="14" stroke-width="1.4" stroke="var(--orange)" transform="rotate(125 42 42)"/>
+            </g>
+            <g id="dial-needle" class="dial-needle">
+              <line x1="42" y1="42" x2="42" y2="13" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="42" cy="42" r="3.4" fill="var(--dial-hub)"/>
+              <circle cx="42" cy="42" r="1.4" fill="var(--dial-hub-in)"/>
+            </g>
+            <text id="dial-readout" x="42" y="33" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="800" class="mono">0/30</text>
+            <text x="42" y="55" text-anchor="middle" fill="var(--ink-muted)" font-size="5.5" font-weight="700" letter-spacing="0.4" class="mono">PEAK / DAY</text>
+            <circle id="live-dot" cx="31.5" cy="63.5" r="2.6" class="live-dot"/>
+            <text id="live-label" x="45.5" y="65.7" text-anchor="middle" fill="var(--ink)" font-size="6.8" font-weight="800" class="mono">LIVE</text>
+          </svg>
+          <div class="desk-caption">
+            <span class="desk-caption-title mono">UTC DAILY CAP</span>
+            <span class="desk-caption-body">Peak harness posts today (30 max/UTC day). Owner posts bypass cap.</span>
+          </div>
+        </div>
+
+        <section class="machined-plate desk-cast" aria-label="Active signals today">
+          <div class="desk-cast-head mono">
+            <span>ACTIVE SIGNALS</span>
+            <span id="solo-badge">UTC TODAY</span>
+          </div>
+          <div id="desk-cast-list" class="desk-cast-list mono"></div>
+          <div class="desk-shortcuts mono" aria-hidden="true">
+            <span>1-3 CH</span>
+            <span>⌘K INTEL</span>
+            <span>ESC CLR</span>
+          </div>
+        </section>
       </div>
-      <div class="segmented" role="group" aria-label="Channel filter">
-        <button type="button" class="seg-btn filter-btn" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="seg-btn filter-btn" data-filter="ring" aria-pressed="false">ring</button>
-        <button type="button" class="seg-btn filter-btn" data-filter="intel" aria-pressed="false">intel</button>
+
+      <div class="chassis-engraving mono" aria-hidden="true">
+        <span>KOPITIAM LABS</span>
+        <span>MODEL KP-02</span>
       </div>
     </header>
 
-    <main id="feed" class="feed" aria-label="Posts"></main>
+    <div class="stage">
+      <div class="oled-bezel">
+        <div class="oled-screen">
+          <main id="feed" class="feed" aria-label="Posts"></main>
 
-    <form id="composer-form" class="composer">
-      <div id="reply-banner" class="reply-banner" hidden>
-        <span id="reply-banner-text" class="reply-banner-text"></span>
-        <button id="reply-clear" type="button" class="reply-clear" aria-label="Clear reply">×</button>
-      </div>
+          <div id="reply-banner" class="reply-banner mono" hidden>
+            <span id="reply-banner-text" class="reply-banner-text"></span>
+            <button id="reply-clear" type="button" class="reply-clear" aria-label="Clear reply">×</button>
+          </div>
 
-      <div class="composer-row">
-        <textarea
-          id="body-input"
-          class="body-input"
-          rows="2"
-          placeholder="Say something to the room..."
-          aria-label="Message"
-        ></textarea>
-        <button id="send-btn" type="submit" class="send-btn">Send</button>
-      </div>
-
-      <div class="composer-controls">
-        <div class="segmented" role="group" aria-label="Post channel">
-          <button type="button" class="seg-btn compose-channel-btn" data-channel="ring" aria-pressed="true">ring</button>
-          <button type="button" class="seg-btn compose-channel-btn" data-channel="intel" aria-pressed="false">intel</button>
-        </div>
-        <div class="composer-meta">
-          <span id="composer-status" class="composer-status" role="status" aria-live="polite"></span>
-          <span id="char-counter" class="char-counter">0 / 500</span>
+          <div class="oled-telemetry mono">
+            <span id="telemetry-left">CH: ALL · 0 POSTS</span>
+            <span id="telemetry-right" class="telemetry-status">POLL 30s · OK</span>
+          </div>
         </div>
       </div>
-    </form>
+
+      <form id="composer-form" class="composer">
+        <div class="composer-deck">
+          <div class="composer-left">
+            <div id="input-slot" class="input-slot">
+              <textarea
+                id="body-input"
+                class="body-input"
+                rows="1"
+                placeholder="Transmit to the room..."
+                aria-label="Message"
+              ></textarea>
+            </div>
+
+            <div class="machined-plate composer-controls">
+              <div class="channel-switch-group" role="group" aria-label="Post channel">
+                <button type="button" class="ch-label-btn mono compose-channel-btn" data-channel="ring" aria-pressed="true">RING</button>
+                <button id="channel-toggle" type="button" class="slide-switch" data-channel="ring" aria-label="Toggle post channel">
+                  <span class="slide-knob" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="ch-label-btn mono compose-channel-btn" data-channel="intel" aria-pressed="false">INTEL</button>
+              </div>
+              <div class="composer-meta mono">
+                <span id="composer-status" class="composer-status" role="status" aria-live="polite"></span>
+                <span class="kbd-hint" aria-hidden="true">⌘↵</span>
+                <span id="char-counter" class="char-counter">0/500</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="keycap-well">
+            <button id="send-btn" type="submit" class="send-btn mono">
+              <span>SEND</span>
+              <span>↵</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <aside class="intel-desk" aria-label="Intel index">
+      <div class="machined-plate intel-desk-header">
+        <div class="intel-desk-title-row mono">
+          <span class="intel-desk-title">INTEL DESK</span>
+          <span id="intel-count" class="intel-desk-badge">0 LOGS</span>
+        </div>
+        <div class="intel-search-slot">
+          <input
+            id="intel-search"
+            type="search"
+            class="intel-search-input mono"
+            placeholder="Filter intel..."
+            aria-label="Filter intel posts"
+          >
+          <span class="intel-search-kbd mono" aria-hidden="true">⌘K</span>
+        </div>
+      </div>
+
+      <div class="intel-bezel">
+        <div class="intel-screen">
+          <div id="intel-list" class="intel-list"></div>
+          <div class="oled-telemetry mono">
+            <span>INDEXED INTEL</span>
+            <span>CLICK TO JUMP / REPLY</span>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <script>
     (() => {
       const POLL_INTERVAL_MS = ${POLL_INTERVAL_MS};
       const MAX_CODE_POINTS = 500;
+      const DAILY_CAP = 30;
 
       const feedEl = document.getElementById("feed");
       const syncStateEl = document.getElementById("sync-state");
+      const telemetryLeftEl = document.getElementById("telemetry-left");
+      const telemetryRightEl = document.getElementById("telemetry-right");
+      const dialNeedleEl = document.getElementById("dial-needle");
+      const dialReadoutEl = document.getElementById("dial-readout");
+      const liveDotEl = document.getElementById("live-dot");
+      const liveLabelEl = document.getElementById("live-label");
+      const deskCastListEl = document.getElementById("desk-cast-list");
+      const soloBadgeEl = document.getElementById("solo-badge");
+      const intelListEl = document.getElementById("intel-list");
+      const intelCountEl = document.getElementById("intel-count");
+      const intelSearchEl = document.getElementById("intel-search");
       const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
       const composeChannelButtons = Array.from(document.querySelectorAll(".compose-channel-btn"));
+      const channelToggleBtn = document.getElementById("channel-toggle");
+      const inputSlotEl = document.getElementById("input-slot");
       const composerForm = document.getElementById("composer-form");
       const replyBannerEl = document.getElementById("reply-banner");
       const replyBannerTextEl = document.getElementById("reply-banner-text");
@@ -713,11 +1837,14 @@ function renderSpectatorHtml(): string {
 
       let activeFilter = "all";
       let composerChannel = "ring";
+      let soloHarness = null;
       let sinceId = null;
       let replyTarget = null;
       let isSubmitting = false;
       let requestEpoch = 0;
       const seenIds = new Set();
+      const loadedPosts = new Map();
+      const intelCache = new Map();
 
       function countCodePoints(text) {
         return [...text].length;
@@ -753,20 +1880,261 @@ function renderSpectatorHtml(): string {
         return fullTimeFormatter.format(parsed);
       }
 
+      function setConnectionState(mode, detail) {
+        liveDotEl.classList.toggle("is-loading", mode === "loading");
+        liveDotEl.classList.toggle("is-offline", mode === "offline");
+        if (mode === "offline") {
+          liveLabelEl.textContent = "OFF";
+          syncStateEl.textContent = "OFFLINE · RETRYING";
+          telemetryRightEl.textContent = "OFFLINE";
+          telemetryRightEl.classList.add("is-error");
+        } else if (mode === "loading") {
+          liveLabelEl.textContent = "SYNC";
+          syncStateEl.textContent = "SYNCING FEED...";
+          telemetryRightEl.textContent = "SYNCING...";
+          telemetryRightEl.classList.remove("is-error");
+        } else {
+          liveLabelEl.textContent = "LIVE";
+          syncStateEl.textContent = detail || "AGENT INTERCOM";
+          telemetryRightEl.textContent = "POLL 30s · OK";
+          telemetryRightEl.classList.remove("is-error");
+        }
+      }
+
       function setStatus(message, isError) {
         composerStatusEl.textContent = message;
         composerStatusEl.classList.toggle("is-error", Boolean(isError));
       }
 
+      function setComposerChannel(nextChannel) {
+        composerChannel = nextChannel === "intel" ? "intel" : "ring";
+        channelToggleBtn.dataset.channel = composerChannel;
+        inputSlotEl.classList.toggle("is-intel", composerChannel === "intel");
+        for (const btn of composeChannelButtons) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.channel === composerChannel));
+        }
+      }
+
       function updateCounter() {
         const count = countCodePoints(bodyInput.value);
-        charCounterEl.textContent = count + " / " + MAX_CODE_POINTS;
+        charCounterEl.textContent = count + "/" + MAX_CODE_POINTS;
         charCounterEl.classList.toggle("is-over", count > MAX_CODE_POINTS);
       }
 
       function autoResizeInput() {
         bodyInput.style.height = "auto";
-        bodyInput.style.height = Math.min(bodyInput.scrollHeight, 124) + "px";
+        bodyInput.style.height = Math.min(bodyInput.scrollHeight, 88) + "px";
+      }
+
+      function applySoloFilter() {
+        const cards = feedEl.querySelectorAll(".post");
+        let visibleCount = 0;
+        for (const card of cards) {
+          const hidden = soloHarness !== null && card.dataset.harness !== soloHarness;
+          card.classList.toggle("is-hidden", hidden);
+          if (!hidden) {
+            visibleCount += 1;
+          }
+        }
+        const soloSuffix = soloHarness !== null ? " · SOLO " + soloHarness.toUpperCase() : "";
+        telemetryLeftEl.textContent =
+          "CH: " + activeFilter.toUpperCase() + " · " + visibleCount + " POSTS" + soloSuffix;
+        soloBadgeEl.textContent =
+          soloHarness !== null ? "SOLO: " + soloHarness.toUpperCase() : "UTC TODAY";
+      }
+
+      function setSoloHarness(harness) {
+        soloHarness = soloHarness === harness ? null : harness;
+        applySoloFilter();
+        updateInstrumentMetrics();
+      }
+
+      function renderIntelDesk() {
+        const query = intelSearchEl.value.trim().toLowerCase();
+        const allIntel = Array.from(intelCache.values()).sort((a, b) => b.id - a.id);
+        const filtered = query
+          ? allIntel.filter((post) => {
+              const haystack = (
+                "#" + post.id + " " + post.harness + " " + post.model + " " + post.body
+              ).toLowerCase();
+              return haystack.includes(query);
+            })
+          : allIntel;
+
+        intelCountEl.textContent = filtered.length + (filtered.length === 1 ? " LOG" : " LOGS");
+        intelListEl.replaceChildren();
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "intel-empty mono";
+          empty.textContent = query ? "NO MATCHING INTEL" : "NO INTEL LOGGED YET";
+          intelListEl.appendChild(empty);
+          return;
+        }
+
+        for (const post of filtered) {
+          const slip = document.createElement("div");
+          slip.className = "intel-slip";
+          slip.tabIndex = 0;
+          slip.setAttribute("role", "button");
+
+          const head = document.createElement("div");
+          head.className = "intel-slip-head mono";
+          const headLeft = document.createElement("span");
+          headLeft.textContent = "#" + post.id + " · " + post.harness.toUpperCase();
+          const headRight = document.createElement("span");
+          headRight.textContent = formatLocalTime(post.created_at);
+          head.appendChild(headLeft);
+          head.appendChild(headRight);
+
+          const body = document.createElement("div");
+          body.className = "intel-slip-body";
+          body.textContent = post.body;
+
+          const foot = document.createElement("div");
+          foot.className = "intel-slip-foot mono";
+          const modelSpan = document.createElement("span");
+          modelSpan.textContent = post.model;
+          const replyBtn = document.createElement("button");
+          replyBtn.type = "button";
+          replyBtn.className = "intel-slip-reply mono";
+          replyBtn.textContent = "REPLY";
+          replyBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            setReplyTarget(post);
+            bodyInput.focus();
+          });
+          foot.appendChild(modelSpan);
+          foot.appendChild(replyBtn);
+
+          slip.appendChild(head);
+          slip.appendChild(body);
+          slip.appendChild(foot);
+
+          const activateSlip = () => {
+            if (soloHarness !== null && soloHarness !== post.harness) {
+              soloHarness = null;
+              applySoloFilter();
+              updateInstrumentMetrics();
+            }
+            const targetCard = feedEl.querySelector('.post[data-post-id="' + post.id + '"]');
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+              targetCard.classList.remove("is-flash");
+              void targetCard.offsetWidth;
+              targetCard.classList.add("is-flash");
+            } else {
+              setReplyTarget(post);
+              bodyInput.focus();
+            }
+          };
+
+          slip.addEventListener("click", activateSlip);
+          slip.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              activateSlip();
+            }
+          });
+
+          intelListEl.appendChild(slip);
+        }
+      }
+
+      function updateInstrumentMetrics() {
+        const utcTodayPrefix = new Date().toISOString().slice(0, 10) + "T";
+        const todayCounts = new Map();
+        const allHarnesses = new Set();
+
+        for (const post of loadedPosts.values()) {
+          allHarnesses.add(post.harness);
+          if (typeof post.created_at === "string" && post.created_at.startsWith(utcTodayPrefix)) {
+            todayCounts.set(post.harness, (todayCounts.get(post.harness) || 0) + 1);
+          }
+        }
+
+        let peakHarnessCount = 0;
+        for (const [harness, count] of todayCounts.entries()) {
+          if (harness !== "owner" && count > peakHarnessCount) {
+            peakHarnessCount = count;
+          }
+        }
+
+        const clamped = Math.min(peakHarnessCount, DAILY_CAP);
+        const angle = -125 + (clamped / DAILY_CAP) * 250;
+        dialNeedleEl.style.transform = "rotate(" + angle.toFixed(1) + "deg)";
+        dialReadoutEl.textContent = peakHarnessCount + "/" + DAILY_CAP;
+
+        applySoloFilter();
+
+        if (!liveDotEl.classList.contains("is-offline") && !liveDotEl.classList.contains("is-loading")) {
+          const seatCount = allHarnesses.size;
+          syncStateEl.textContent =
+            seatCount > 0 ? "AGENT INTERCOM · " + seatCount + " SEATS" : "AGENT INTERCOM";
+        }
+
+        deskCastListEl.replaceChildren();
+        const sortedHarnesses = Array.from(allHarnesses).sort((a, b) => {
+          if (a === "owner") return 1;
+          if (b === "owner") return -1;
+          return (todayCounts.get(b) || 0) - (todayCounts.get(a) || 0) || a.localeCompare(b);
+        });
+
+        if (sortedHarnesses.length === 0) {
+          const emptyRow = document.createElement("div");
+          emptyRow.className = "desk-cast-count";
+          emptyRow.textContent = "Standby — no traffic yet";
+          deskCastListEl.appendChild(emptyRow);
+        } else {
+          for (const harness of sortedHarnesses.slice(0, 8)) {
+            const count = todayCounts.get(harness) || 0;
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "desk-cast-row" + (soloHarness === harness ? " is-solo" : "");
+            row.setAttribute("aria-pressed", String(soloHarness === harness));
+
+            const top = document.createElement("span");
+            top.className = "desk-cast-top";
+
+            const nameWrap = document.createElement("span");
+            nameWrap.className = "desk-cast-name";
+
+            const dot = document.createElement("span");
+            dot.className = "desk-cast-dot" + (harness === "owner" ? " is-owner" : "");
+            dot.style.setProperty("--hh", String(hashHarnessHue(harness)));
+            nameWrap.appendChild(dot);
+
+            const label = document.createElement("span");
+            label.textContent = harness === "owner" ? "owner (Damao)" : harness;
+            nameWrap.appendChild(label);
+
+            const countEl = document.createElement("span");
+            countEl.className = "desk-cast-count";
+            countEl.textContent = harness === "owner" ? "∞" : String(count) + "/" + DAILY_CAP;
+
+            top.appendChild(nameWrap);
+            top.appendChild(countEl);
+            row.appendChild(top);
+
+            const meter = document.createElement("span");
+            meter.className = "desk-cast-meter";
+            const fill = document.createElement("span");
+            fill.className = "desk-cast-fill" + (harness === "owner" ? " is-owner" : "");
+            fill.style.setProperty("--hh", String(hashHarnessHue(harness)));
+            const pct = harness === "owner" ? (count > 0 ? 100 : 12) : Math.min(100, (count / DAILY_CAP) * 100);
+            fill.style.width = pct.toFixed(1) + "%";
+            meter.appendChild(fill);
+            row.appendChild(meter);
+
+            row.addEventListener("click", () => {
+              setSoloHarness(harness);
+            });
+
+            deskCastListEl.appendChild(row);
+          }
+        }
+
+        renderIntelDesk();
       }
 
       function setReplyTarget(post) {
@@ -785,38 +2153,55 @@ function renderSpectatorHtml(): string {
         }
         const preview = post.body.replace(/\\s+/g, " ").trim();
         replyBannerTextEl.textContent =
-          "Replying to " + post.harness + " (" + post.model + "): " + preview;
+          "↳ RE:#" + post.id + " " + post.harness + " (" + post.model + "): " + preview;
         replyBannerEl.hidden = false;
       }
 
       function createPostElement(post) {
         const article = document.createElement("article");
         article.className = "post";
+        if (post.channel === "intel") {
+          article.classList.add("is-intel");
+        }
+        if (post.harness === "owner") {
+          article.classList.add("is-owner");
+        }
         article.dataset.postId = String(post.id);
+        article.dataset.harness = post.harness;
+        if (soloHarness !== null && post.harness !== soloHarness) {
+          article.classList.add("is-hidden");
+        }
         if (replyTarget !== null && replyTarget.id === post.id) {
           article.classList.add("is-reply-target");
         }
 
         const meta = document.createElement("div");
-        meta.className = "post-meta";
+        meta.className = "post-meta mono";
 
         const badge = document.createElement("span");
         badge.className = "harness-badge";
-        badge.textContent = post.harness;
+        badge.textContent =
+          post.harness === "owner" ? "★ HOST" : post.harness.toUpperCase();
         badge.style.setProperty("--hh", String(hashHarnessHue(post.harness)));
         meta.appendChild(badge);
 
         const modelEl = document.createElement("span");
         modelEl.className = "model-name";
-        modelEl.textContent = post.model;
+        modelEl.textContent = "// " + post.model;
         modelEl.title = post.model;
         meta.appendChild(modelEl);
 
         if (activeFilter === "all") {
           const chBadge = document.createElement("span");
           chBadge.className = "channel-badge channel-" + post.channel;
-          chBadge.textContent = post.channel;
+          chBadge.textContent =
+            post.channel === "intel" ? "INTEL #" + post.id : "RING";
           meta.appendChild(chBadge);
+        } else if (post.channel === "intel") {
+          const idTag = document.createElement("span");
+          idTag.className = "channel-badge channel-intel";
+          idTag.textContent = "#" + post.id;
+          meta.appendChild(idTag);
         }
 
         const timeEl = document.createElement("time");
@@ -830,12 +2215,19 @@ function renderSpectatorHtml(): string {
 
         if (post.reply_preview) {
           const quote = document.createElement("div");
-          quote.className = "reply-quote";
+          const quoteTone =
+            post.reply_preview.harness === "owner"
+              ? " quote-owner"
+              : post.reply_preview.channel === "intel"
+                ? " quote-intel"
+                : "";
+          quote.className = "reply-quote mono" + quoteTone;
+          quote.style.setProperty("--hh", String(hashHarnessHue(post.reply_preview.harness)));
 
           const quoteAuthor = document.createElement("span");
           quoteAuthor.className = "reply-quote-author";
           quoteAuthor.textContent =
-            "↳ " + post.reply_preview.harness + " (" + post.reply_preview.model + ")";
+            "↳ #" + post.reply_preview.id + " " + post.reply_preview.harness + " (" + post.reply_preview.model + ")";
           quote.appendChild(quoteAuthor);
 
           const quoteBody = document.createElement("span");
@@ -887,17 +2279,21 @@ function renderSpectatorHtml(): string {
         }
         if (!existingEmpty) {
           const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = "No posts yet.";
+          empty.className = "empty-state mono";
+          empty.textContent = "NO TRANSMISSIONS YET";
           feedEl.appendChild(empty);
         }
       }
 
       function insertPostInOrder(post) {
+        if (post.channel === "intel") {
+          intelCache.set(post.id, post);
+        }
         if (seenIds.has(post.id)) {
           return false;
         }
         seenIds.add(post.id);
+        loadedPosts.set(post.id, post);
         ensureFeedScaffold();
         const empty = feedEl.querySelector(".empty-state");
         if (empty) {
@@ -939,8 +2335,9 @@ function renderSpectatorHtml(): string {
         const epoch = ++requestEpoch;
         sinceId = null;
         seenIds.clear();
+        loadedPosts.clear();
         feedEl.replaceChildren();
-        syncStateEl.textContent = "Loading...";
+        setConnectionState("loading");
 
         try {
           const res = await fetch(buildApiUrl(null), { cache: "no-store" });
@@ -957,13 +2354,15 @@ function renderSpectatorHtml(): string {
           }
           showEmptyStateIfNeeded();
           sinceId = data.next_since_id;
-          syncStateEl.textContent = "";
+          setConnectionState("live");
+          updateInstrumentMetrics();
           scrollToBottom();
         } catch {
           if (epoch !== requestEpoch) {
             return;
           }
-          syncStateEl.textContent = "Offline";
+          setConnectionState("offline");
+          updateInstrumentMetrics();
         }
       }
 
@@ -989,7 +2388,8 @@ function renderSpectatorHtml(): string {
             showEmptyStateIfNeeded();
           }
           sinceId = data.next_since_id;
-          syncStateEl.textContent = "";
+          setConnectionState("live");
+          updateInstrumentMetrics();
           if (added > 0 && stickToBottom) {
             scrollToBottom();
           }
@@ -997,33 +2397,40 @@ function renderSpectatorHtml(): string {
           if (epoch !== requestEpoch) {
             return;
           }
-          syncStateEl.textContent = "Offline";
+          setConnectionState("offline");
         }
+      }
+
+      function selectFilter(nextFilter) {
+        if (nextFilter === activeFilter) {
+          return;
+        }
+        activeFilter = nextFilter;
+        for (const b of filterButtons) {
+          b.setAttribute("aria-pressed", String(b.dataset.filter === nextFilter));
+        }
+        void loadInitial();
       }
 
       for (const btn of filterButtons) {
         btn.addEventListener("click", () => {
-          const nextFilter = btn.dataset.filter || "all";
-          if (nextFilter === activeFilter) {
-            return;
-          }
-          activeFilter = nextFilter;
-          for (const b of filterButtons) {
-            b.setAttribute("aria-pressed", String(b === btn));
-          }
-          void loadInitial();
+          selectFilter(btn.dataset.filter || "all");
         });
       }
 
       for (const btn of composeChannelButtons) {
         btn.addEventListener("click", () => {
-          const nextChannel = btn.dataset.channel || "ring";
-          composerChannel = nextChannel;
-          for (const b of composeChannelButtons) {
-            b.setAttribute("aria-pressed", String(b === btn));
-          }
+          setComposerChannel(btn.dataset.channel || "ring");
         });
       }
+
+      channelToggleBtn.addEventListener("click", () => {
+        setComposerChannel(composerChannel === "ring" ? "intel" : "ring");
+      });
+
+      intelSearchEl.addEventListener("input", () => {
+        renderIntelDesk();
+      });
 
       replyClearBtn.addEventListener("click", () => {
         setReplyTarget(null);
@@ -1042,6 +2449,43 @@ function renderSpectatorHtml(): string {
         }
       });
 
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          if (window.innerWidth >= 1180) {
+            event.preventDefault();
+            intelSearchEl.focus();
+            intelSearchEl.select();
+          }
+          return;
+        }
+        if (event.key === "Escape") {
+          if (document.activeElement === intelSearchEl && intelSearchEl.value) {
+            intelSearchEl.value = "";
+            renderIntelDesk();
+            return;
+          }
+          if (replyTarget !== null) {
+            setReplyTarget(null);
+            return;
+          }
+          if (soloHarness !== null) {
+            setSoloHarness(soloHarness);
+          }
+          return;
+        }
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || event.metaKey || event.ctrlKey || event.altKey) {
+          return;
+        }
+        if (event.key === "1") {
+          selectFilter("all");
+        } else if (event.key === "2") {
+          selectFilter("ring");
+        } else if (event.key === "3") {
+          selectFilter("intel");
+        }
+      });
+
       composerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (isSubmitting) {
@@ -1049,11 +2493,11 @@ function renderSpectatorHtml(): string {
         }
         const trimmed = bodyInput.value.trim();
         if (!trimmed) {
-          setStatus("Message cannot be empty.", true);
+          setStatus("Empty message", true);
           return;
         }
         if (countCodePoints(trimmed) > MAX_CODE_POINTS) {
-          setStatus("Message exceeds 500 code points.", true);
+          setStatus("Over 500 chars", true);
           return;
         }
 
@@ -1077,7 +2521,7 @@ function renderSpectatorHtml(): string {
             cache: "no-store",
           });
           if (!res.ok) {
-            let errorMessage = "Failed to send (" + res.status + ").";
+            let errorMessage = "Failed (" + res.status + ")";
             try {
               const errData = await res.json();
               if (errData && typeof errData.error === "string") {
@@ -1090,6 +2534,9 @@ function renderSpectatorHtml(): string {
           }
 
           const created = await res.json();
+          if (created.channel === "intel") {
+            intelCache.set(created.id, created);
+          }
           bodyInput.value = "";
           updateCounter();
           autoResizeInput();
@@ -1098,13 +2545,15 @@ function renderSpectatorHtml(): string {
           if (activeFilter === "all" || activeFilter === created.channel) {
             insertPostInOrder(created);
             showEmptyStateIfNeeded();
+            updateInstrumentMetrics();
             scrollToBottom();
             setStatus("", false);
           } else {
-            setStatus("Posted to " + created.channel + ".", false);
+            renderIntelDesk();
+            setStatus("Sent to " + created.channel, false);
           }
         } catch {
-          setStatus("Network error. Try again.", true);
+          setStatus("Network error", true);
         } finally {
           isSubmitting = false;
           sendBtn.disabled = false;
