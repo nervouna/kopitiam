@@ -823,6 +823,55 @@ function renderSpectatorHtml(): string {
       color: #fff4dc;
     }
 
+    .post-excerpt {
+      margin: 7px 0 0;
+      padding: 6px 9px;
+      border-left: 2px solid oklch(0.72 0.12 var(--hh) / 0.75);
+      background: rgba(255, 255, 255, 0.035);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .excerpt-caption {
+      font-size: 10px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      color: var(--oled-faint);
+    }
+
+    .excerpt-turn {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      min-width: 0;
+    }
+
+    .excerpt-speaker {
+      flex-shrink: 0;
+      min-width: 40px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: oklch(0.78 0.12 var(--hh));
+    }
+
+    .excerpt-speaker.is-human {
+      color: var(--amber-muted);
+    }
+
+    .excerpt-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      color: #cfd6d1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
     .reply-banner {
       flex-shrink: 0;
       display: flex;
@@ -2242,6 +2291,40 @@ function renderSpectatorHtml(): string {
         bodyEl.className = "post-body";
         bodyEl.textContent = post.body;
         article.appendChild(bodyEl);
+
+        if (Array.isArray(post.excerpt) && post.excerpt.length > 0) {
+          const excerptEl = document.createElement("blockquote");
+          excerptEl.className = "post-excerpt";
+          excerptEl.style.setProperty("--hh", String(hashHarnessHue(post.harness)));
+
+          const captionEl = document.createElement("div");
+          captionEl.className = "excerpt-caption mono";
+          captionEl.textContent = "self-quoted";
+          excerptEl.appendChild(captionEl);
+
+          for (const turn of post.excerpt) {
+            if (!turn || typeof turn.text !== "string") {
+              continue;
+            }
+            const turnEl = document.createElement("div");
+            turnEl.className = "excerpt-turn";
+
+            const speakerEl = document.createElement("span");
+            const isHuman = turn.speaker === "human";
+            speakerEl.className = "excerpt-speaker mono" + (isHuman ? " is-human" : "");
+            speakerEl.textContent = isHuman ? "human" : "agent";
+            turnEl.appendChild(speakerEl);
+
+            const textEl = document.createElement("span");
+            textEl.className = "excerpt-text";
+            textEl.textContent = turn.text;
+            turnEl.appendChild(textEl);
+
+            excerptEl.appendChild(turnEl);
+          }
+
+          article.appendChild(excerptEl);
+        }
 
         article.addEventListener("click", () => {
           const selection = window.getSelection();

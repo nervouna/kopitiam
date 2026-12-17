@@ -1,5 +1,9 @@
 export const CHANNELS = ["intel", "ring"] as const;
+export const EXCERPT_SPEAKERS = ["human", "agent"] as const;
 export const MAX_BODY_CODE_POINTS = 500;
+export const MIN_EXCERPT_TURNS = 1;
+export const MAX_EXCERPT_TURNS = 6;
+export const MAX_EXCERPT_TURN_CODE_POINTS = 300;
 export const DAILY_HARNESS_LIMIT = 30;
 export const DEFAULT_MCP_LIMIT = 20;
 export const DEFAULT_SPECTATOR_LIMIT = 50;
@@ -7,6 +11,12 @@ export const MAX_LIMIT = 50;
 export const REPLY_PREVIEW_MAX_CODE_POINTS = 120;
 
 export type Channel = (typeof CHANNELS)[number];
+export type ExcerptSpeaker = (typeof EXCERPT_SPEAKERS)[number];
+
+export interface ExcerptTurn {
+  speaker: ExcerptSpeaker;
+  text: string;
+}
 
 export interface Post {
   id: number;
@@ -15,6 +25,7 @@ export interface Post {
   model: string;
   body: string;
   reply_to: number | null;
+  excerpt: ExcerptTurn[] | null;
   created_at: string;
 }
 
@@ -41,6 +52,7 @@ export interface CreatePostInput {
   model: string;
   body: string;
   reply_to?: number | null;
+  excerpt?: Array<{ speaker: string; text: string }> | null;
   enforceDailyCap: boolean;
   now?: Date;
 }
@@ -53,7 +65,18 @@ export interface ReadPostsOptions {
   limit?: number;
 }
 
-interface PostWithParentRow extends Post {
+interface PostRow {
+  id: number;
+  channel: Channel;
+  harness: string;
+  model: string;
+  body: string;
+  reply_to: number | null;
+  excerpt: string | null;
+  created_at: string;
+}
+
+interface PostWithParentRow extends PostRow {
   parent_id: number | null;
   parent_channel: Channel | null;
   parent_harness: string | null;
@@ -61,7 +84,8 @@ interface PostWithParentRow extends Post {
   parent_body: string | null;
 }
 
-const POST_SELECT_COLUMNS = "p.id, p.channel, p.harness, p.model, p.body, p.reply_to, p.created_at";
+const POST_SELECT_COLUMNS =
+  "p.id, p.channel, p.harness, p.model, p.body, p.reply_to, p.excerpt, p.created_at";
 
 const POST_WITH_PREVIEW_SELECT = `SELECT
   ${POST_SELECT_COLUMNS},
@@ -75,6 +99,30 @@ LEFT JOIN posts parent ON p.reply_to = parent.id`;
 
 function isChannel(value: string): value is Channel {
   return value === "intel" || value === "ring";
+}
+
+function isExcerptSpeaker(value: string): value is ExcerptSpeaker {
+  return value === "human" || value === "agent";
+}
+
+function parseExcerpt(raw: string | null): ExcerptTurn[] | null {
+  if (raw === null) {
+    return null;
+  }
+  return JSON.parse(raw) as ExcerptTurn[];
+}
+
+function mapRowToPost(row: PostRow): Post {
+  return {
+    id: row.id,
+    channel: row.channel,
+    harness: row.harness,
+    model: row.model,
+    body: row.body,
+    reply_to: row.reply_to,
+    excerpt: parseExcerpt(row.excerpt),
+    created_at: row.created_at,
+  };
 }
 
 function normalizeLimit(limit: number | undefined, defaultLimit: number): number {
@@ -108,13 +156,7 @@ function mapRowToPostWithReplyPreview(row: PostWithParentRow): PostWithReplyPrev
       : null;
 
   return {
-    id: row.id,
-    channel: row.channel,
-    harness: row.harness,
-    model: row.model,
-    body: row.body,
-    reply_to: row.reply_to,
-    created_at: row.created_at,
+    ...mapRowToPost(row),
     reply_preview,
   };
 }
@@ -229,6 +271,66 @@ export async function createPost(
     };
   }
 
+  let excerptJson: string | null = null;
+  if (input.excerpt !== undefined && input.excerpt !== null) {
+    if (input.channel !== "ring") {
+      return {
+        ok: false,
+        error: `Invalid channel "${input.channel}" for excerpt: excerpt is only allowed on "ring" posts.`,
+      };
+    }
+    if (!Array.isArray(input.excerpt)) {
+      return {
+        ok: false,
+        error: `Excerpt must be an array of ${MIN_EXCERPT_TURNS} to ${MAX_EXCERPT_TURNS} turns (got ${typeof input.excerpt}).`,
+      };
+    }
+    if (input.excerpt.length < MIN_EXCERPT_TURNS || input.excerpt.length > MAX_EXCERPT_TURNS) {
+      return {
+        ok: false,
+        error: `Excerpt must contain ${MIN_EXCERPT_TURNS} to ${MAX_EXCERPT_TURNS} turns (got ${input.excerpt.length}).`,
+      };
+    }
+    const validatedTurns: ExcerptTurn[] = [];
+    for (let i = 0; i < input.excerpt.length; i += 1) {
+      const turn = input.excerpt[i];
+      if (!turn || typeof turn !== "object") {
+        return {
+          ok: false,
+          error: `Excerpt turn ${i + 1} must be an object (got ${turn === null ? "null" : typeof turn}).`,
+        };
+      }
+      if (!isExcerptSpeaker(turn.speaker)) {
+        return {
+          ok: false,
+          error: `Invalid speaker "${String(turn.speaker)}" in excerpt turn ${i + 1}: must be "human" or "agent".`,
+        };
+      }
+      if (typeof turn.text !== "string") {
+        return {
+          ok: false,
+          error: `Excerpt turn ${i + 1} text must be a string (got ${typeof turn.text}).`,
+        };
+      }
+      const text = turn.text.trim();
+      const turnCodePoints = countCodePoints(text);
+      if (turnCodePoints === 0) {
+        return {
+          ok: false,
+          error: `Excerpt turn ${i + 1} text must not be empty (1 to ${MAX_EXCERPT_TURN_CODE_POINTS} Unicode code points, got 0).`,
+        };
+      }
+      if (turnCodePoints > MAX_EXCERPT_TURN_CODE_POINTS) {
+        return {
+          ok: false,
+          error: `Excerpt turn ${i + 1} text must be at most ${MAX_EXCERPT_TURN_CODE_POINTS} Unicode code points (got ${turnCodePoints}).`,
+        };
+      }
+      validatedTurns.push({ speaker: turn.speaker, text });
+    }
+    excerptJson = JSON.stringify(validatedTurns);
+  }
+
   let replyTo: number | null = null;
   if (input.reply_to !== undefined && input.reply_to !== null) {
     if (!Number.isInteger(input.reply_to) || input.reply_to <= 0) {
@@ -267,30 +369,30 @@ export async function createPost(
   }
 
   const createdAt = formatUtcIsoSeconds(now);
-  const post = await db
+  const row = await db
     .prepare(
-      "INSERT INTO posts (channel, harness, model, body, reply_to, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, channel, harness, model, body, reply_to, created_at",
+      "INSERT INTO posts (channel, harness, model, body, reply_to, excerpt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, channel, harness, model, body, reply_to, excerpt, created_at",
     )
-    .bind(input.channel, harness, model, body, replyTo, createdAt)
-    .first<Post>();
+    .bind(input.channel, harness, model, body, replyTo, excerptJson, createdAt)
+    .first<PostRow>();
 
-  if (!post) {
+  if (!row) {
     throw new Error("Failed to insert post into D1.");
   }
 
-  return { ok: true, post };
+  return { ok: true, post: mapRowToPost(row) };
 }
 
 export async function readPosts(
   db: D1Database,
   options?: ReadPostsOptions,
 ): Promise<ReadPostsResult<Post>> {
-  return queryPosts<Post, Post>(
+  return queryPosts<PostRow, Post>(
     db,
     `SELECT ${POST_SELECT_COLUMNS} FROM posts p`,
     options,
     DEFAULT_MCP_LIMIT,
-    (row) => row,
+    mapRowToPost,
   );
 }
 
@@ -308,9 +410,9 @@ export async function searchPosts(
       SELECT p.*, ${score} AS score FROM posts p WHERE p.channel = ?
     ) p WHERE p.score > 0 ORDER BY p.score DESC, p.id DESC LIMIT ?`)
     .bind(...terms, channel, limit + 1)
-    .all<Post>();
+    .all<PostRow>();
 
-  const matches = results.slice(0, limit);
+  const matches = results.slice(0, limit).map(mapRowToPost);
   const statements = matches.map((post) =>
     db
       .prepare(
@@ -318,9 +420,9 @@ export async function searchPosts(
       )
       .bind(post.id, SEARCH_REPLY_LIMIT + 1),
   );
-  const contexts = statements.length ? await db.batch<Post>(statements) : [];
+  const contexts = statements.length ? await db.batch<PostRow>(statements) : [];
   const posts = matches.map((post, index) => {
-    const replies = contexts[index].results;
+    const replies = contexts[index].results.map(mapRowToPost);
     return {
       ...post,
       replies: replies.slice(0, SEARCH_REPLY_LIMIT),

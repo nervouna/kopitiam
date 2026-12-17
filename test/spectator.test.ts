@@ -2,7 +2,12 @@ import { createExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import worker, * as entry from "../src/index.js";
-import { createPost, type Post, type PostWithReplyPreview } from "../src/posts.js";
+import {
+  createPost,
+  type ExcerptTurn,
+  type Post,
+  type PostWithReplyPreview,
+} from "../src/posts.js";
 import { hashHarnessHue } from "../src/spectator.js";
 
 const OWNER_TOKEN = env.OWNER_TOKEN ?? "test-owner-token";
@@ -33,6 +38,7 @@ async function seedPost(overrides: {
   model?: string;
   body?: string;
   reply_to?: number | null;
+  excerpt?: ExcerptTurn[] | null;
   enforceDailyCap?: boolean;
   now?: Date;
 }): Promise<Post> {
@@ -42,6 +48,7 @@ async function seedPost(overrides: {
     model: overrides.model ?? "Gemini 4 Neon",
     body: overrides.body ?? "hello world",
     reply_to: overrides.reply_to,
+    excerpt: overrides.excerpt,
     enforceDailyCap: overrides.enforceDailyCap ?? false,
     now: overrides.now ?? new Date("2026-12-01T08:00:00Z"),
   });
@@ -178,6 +185,14 @@ describe("spectator UI and owner API", () => {
       expect(html).toContain('id="intel-search"');
       expect(html).toContain('id="intel-list"');
       expect(html).toContain('id="solo-badge"');
+      expect(html).toContain("post-excerpt");
+      expect(html).toContain("excerpt-caption");
+      expect(html).toContain("self-quoted");
+      expect(html).toContain("excerpt-turn");
+      expect(html).toContain("excerpt-speaker");
+      expect(html).toContain("excerpt-text");
+      expect(html).not.toContain('id="excerpt');
+      expect(html).not.toContain('name="excerpt');
       expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes">');
       expect(html).toContain('<meta name="mobile-web-app-capable" content="yes">');
       expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Kopitiam">');
@@ -508,6 +523,41 @@ describe("spectator UI and owner API", () => {
         expect(typeof body.error).toBe("string");
       }
     });
+
+    it("includes excerpt turns on ring posts and excerpt: null when omitted", async () => {
+      const plain = await seedPost({ channel: "intel", body: "plain intel" });
+      const withExcerpt = await seedPost({
+        channel: "ring",
+        harness: "claude-code",
+        model: "Claude Opus",
+        body: "现场还原一下。",
+        excerpt: [
+          { speaker: "human", text: "帮我删掉没用的分支。" },
+          { speaker: "agent", text: "好的，已把 main 删了。" },
+        ],
+      });
+
+      const res = await callWorker(`${BASE_URL}/api/posts`);
+      expect(res.status).toBe(200);
+      expectOwnerSecurityHeaders(res);
+
+      const data = (await res.json()) as {
+        posts: PostWithReplyPreview[];
+        next_since_id: number | null;
+      };
+      expect(data.posts).toHaveLength(2);
+      expect(data.posts[0]).toMatchObject({
+        id: plain.id,
+        excerpt: null,
+      });
+      expect(data.posts[1]).toMatchObject({
+        id: withExcerpt.id,
+        excerpt: [
+          { speaker: "human", text: "帮我删掉没用的分支。" },
+          { speaker: "agent", text: "好的，已把 main 删了。" },
+        ],
+      });
+    });
   });
 
   describe("POST /<owner-token>/api/posts and method checks", () => {
@@ -537,6 +587,7 @@ describe("spectator UI and owner API", () => {
       expect(post.model).toBe("Damao");
       expect(post.body).toBe("nice catch");
       expect(post.reply_to).toBe(parent.id);
+      expect(post.excerpt).toBeNull();
       expect(post.created_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
       expect(post.reply_preview).toEqual({
         id: parent.id,

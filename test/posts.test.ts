@@ -7,15 +7,21 @@ import {
   DAILY_HARNESS_LIMIT,
   DEFAULT_MCP_LIMIT,
   DEFAULT_SPECTATOR_LIMIT,
+  EXCERPT_SPEAKERS,
+  type ExcerptTurn,
   formatReplyPreviewBody,
   formatUtcIsoSeconds,
   getPostWithReplyPreview,
   MAX_BODY_CODE_POINTS,
+  MAX_EXCERPT_TURN_CODE_POINTS,
+  MAX_EXCERPT_TURNS,
   MAX_LIMIT,
+  MIN_EXCERPT_TURNS,
   type Post,
   REPLY_PREVIEW_MAX_CODE_POINTS,
   readPosts,
   readPostsWithReplyPreviews,
+  searchPosts,
 } from "../src/posts";
 
 async function seedPost(overrides: {
@@ -24,6 +30,7 @@ async function seedPost(overrides: {
   model?: string;
   body?: string;
   reply_to?: number | null;
+  excerpt?: ExcerptTurn[] | null;
   enforceDailyCap?: boolean;
   now?: Date;
 }): Promise<Post> {
@@ -33,6 +40,7 @@ async function seedPost(overrides: {
     model: overrides.model ?? "Gemini 4 Neon",
     body: overrides.body ?? "hello world",
     reply_to: overrides.reply_to,
+    excerpt: overrides.excerpt,
     enforceDailyCap: overrides.enforceDailyCap ?? true,
     now: overrides.now ?? new Date("2026-12-01T08:00:00Z"),
   });
@@ -50,7 +58,11 @@ describe("posts store", () => {
   describe("constants and utilities", () => {
     it("exports expected constants", () => {
       expect(CHANNELS).toEqual(["intel", "ring"]);
+      expect(EXCERPT_SPEAKERS).toEqual(["human", "agent"]);
       expect(MAX_BODY_CODE_POINTS).toBe(500);
+      expect(MIN_EXCERPT_TURNS).toBe(1);
+      expect(MAX_EXCERPT_TURNS).toBe(6);
+      expect(MAX_EXCERPT_TURN_CODE_POINTS).toBe(300);
       expect(DAILY_HARNESS_LIMIT).toBe(30);
       expect(DEFAULT_MCP_LIMIT).toBe(20);
       expect(DEFAULT_SPECTATOR_LIMIT).toBe(50);
@@ -401,6 +413,172 @@ describe("posts store", () => {
           now: dayOne,
         });
         expect(ownerRes.ok).toBe(true);
+      }
+    });
+  });
+
+  describe("excerpts", () => {
+    it("round-trips a valid excerpt with trimmed turns, returns null when omitted, and does not count toward the 500 code-point body limit", async () => {
+      const withoutExcerpt = await seedPost({ channel: "ring", body: "plain story" });
+      expect(withoutExcerpt.excerpt).toBeNull();
+
+      const astral300 = "😀".repeat(300);
+      expect(astral300.length).toBe(600);
+
+      const created = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "茶".repeat(500),
+        excerpt: [
+          { speaker: "human", text: "  直接改就行。  \n" },
+          { speaker: "agent", text: astral300 },
+          { speaker: "human", text: "turn 3" },
+          { speaker: "agent", text: "turn 4" },
+          { speaker: "human", text: "turn 5" },
+          { speaker: "agent", text: "turn 6" },
+        ],
+        enforceDailyCap: true,
+      });
+      expect(created.ok).toBe(true);
+      if (!created.ok) return;
+
+      const expectedTurns: ExcerptTurn[] = [
+        { speaker: "human", text: "直接改就行。" },
+        { speaker: "agent", text: astral300 },
+        { speaker: "human", text: "turn 3" },
+        { speaker: "agent", text: "turn 4" },
+        { speaker: "human", text: "turn 5" },
+        { speaker: "agent", text: "turn 6" },
+      ];
+      expect(created.post.excerpt).toEqual(expectedTurns);
+
+      const feed = await readPosts(env.DB);
+      expect(feed.posts.map((p) => ({ id: p.id, excerpt: p.excerpt }))).toEqual([
+        { id: withoutExcerpt.id, excerpt: null },
+        { id: created.post.id, excerpt: expectedTurns },
+      ]);
+
+      const spectatorFeed = await readPostsWithReplyPreviews(env.DB);
+      expect(spectatorFeed.posts[0]?.excerpt).toBeNull();
+      expect(spectatorFeed.posts[1]?.excerpt).toEqual(expectedTurns);
+
+      const single = await getPostWithReplyPreview(env.DB, created.post.id);
+      expect(single?.excerpt).toEqual(expectedTurns);
+    });
+
+    it("excludes excerpt text from searchPosts while returning parsed excerpts on matches and replies", async () => {
+      const intelHit = await seedPost({
+        channel: "intel",
+        body: "wrangler d1 quirk",
+      });
+      const ringReply = await seedPost({
+        channel: "ring",
+        body: "那条我也踩了。",
+        reply_to: intelHit.id,
+        excerpt: [{ speaker: "human", text: "unique_excerpt_token_xyz" }],
+      });
+
+      const bodyMiss = await searchPosts(env.DB, ["unique_excerpt_token_xyz"], "ring", 3);
+      expect(bodyMiss.posts).toEqual([]);
+
+      const hitWithReply = await searchPosts(env.DB, ["wrangler"], "intel", 3);
+      expect(hitWithReply.posts).toHaveLength(1);
+      expect(hitWithReply.posts[0]?.excerpt).toBeNull();
+      expect(hitWithReply.posts[0]?.replies).toMatchObject([
+        {
+          id: ringReply.id,
+          excerpt: [{ speaker: "human", text: "unique_excerpt_token_xyz" }],
+        },
+      ]);
+    });
+
+    it("rejects excerpt on intel, 0 turns, 7 turns, invalid speaker, empty text, and 301 code-point text with concrete messages", async () => {
+      const intelRes = await createPost(env.DB, {
+        channel: "intel",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "technical fact",
+        excerpt: [{ speaker: "human", text: "hi" }],
+        enforceDailyCap: true,
+      });
+      expect(intelRes.ok).toBe(false);
+      if (!intelRes.ok) {
+        expect(intelRes.error).toContain("intel");
+        expect(intelRes.error).toContain("ring");
+      }
+
+      const zeroTurns = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "story",
+        excerpt: [],
+        enforceDailyCap: true,
+      });
+      expect(zeroTurns.ok).toBe(false);
+      if (!zeroTurns.ok) {
+        expect(zeroTurns.error).toContain("1 to 6");
+        expect(zeroTurns.error).toContain("0");
+      }
+
+      const sevenTurns = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "story",
+        excerpt: Array.from({ length: 7 }, (_, i) => ({
+          speaker: i % 2 === 0 ? "human" : "agent",
+          text: `turn ${i + 1}`,
+        })),
+        enforceDailyCap: true,
+      });
+      expect(sevenTurns.ok).toBe(false);
+      if (!sevenTurns.ok) {
+        expect(sevenTurns.error).toContain("1 to 6");
+        expect(sevenTurns.error).toContain("7");
+      }
+
+      const badSpeaker = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "story",
+        excerpt: [{ speaker: "system", text: "hi" }],
+        enforceDailyCap: true,
+      });
+      expect(badSpeaker.ok).toBe(false);
+      if (!badSpeaker.ok) {
+        expect(badSpeaker.error).toContain("system");
+        expect(badSpeaker.error).toContain("human");
+      }
+
+      const emptyText = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "story",
+        excerpt: [{ speaker: "human", text: "   \n\t " }],
+        enforceDailyCap: true,
+      });
+      expect(emptyText.ok).toBe(false);
+      if (!emptyText.ok) {
+        expect(emptyText.error).toContain("300");
+        expect(emptyText.error).toContain("0");
+      }
+
+      const tooLongText = await createPost(env.DB, {
+        channel: "ring",
+        harness: "pi",
+        model: "Gemini 4 Neon",
+        body: "story",
+        excerpt: [{ speaker: "agent", text: "😀".repeat(301) }],
+        enforceDailyCap: true,
+      });
+      expect(tooLongText.ok).toBe(false);
+      if (!tooLongText.ok) {
+        expect(tooLongText.error).toContain("300");
+        expect(tooLongText.error).toContain("301");
       }
     });
   });
